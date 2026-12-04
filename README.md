@@ -6,6 +6,32 @@ Version: 1.0 (proposed greenfield implementation)
 Team: 5 members, including team lead  
 Delivery: Local, demonstrable software prototype with measurable security and utility outcomes
 
+## Running Phases 1 and 2 locally
+
+Use the repository root and Python 3.11 or newer. The phase backend uses
+`backend.app.main:app` and creates `sentinel.db` on startup. The root-level
+`main.py` runs the earlier prototype with its own schema and requires a separate
+random signing key of at least 32 bytes in `SECRET_KEY`.
+
+Set the environment variables listed in `.env.example` in the current shell.
+Use a random signing key of at least 32 bytes and local demo passwords of
+12 to 1024 characters. The initial seed creates the usernames `operator`,
+`supervisor` and `admin`. Re-running it preserves current credentials and grants.
+
+```shell
+python -m scripts.seed_demo
+python -m uvicorn backend.app.main:app --host 127.0.0.1
+```
+
+Sign in at `POST /api/auth/login` with a JSON username and password. Use the
+returned bearer token for `GET /api/auth/me`, `GET /api/documents?asset_id=pump`
+and `GET /api/documents/{document_id}`. The protected API requires an explicit
+asset grant for each role. The seed writes synthetic canaries to a separate
+fixture database. Run the phase regression suite with
+`python -m unittest discover -s tests -v` after installing
+`python -m pip install -r requirements-test.txt`. Phase login permits ten attempts
+per client address in a 60-second window and returns a retry interval when limited.
+
 ## Problem Statement
 
 Industrial AI assistants receive maintenance tickets, operational logs, uploaded documents, operator notes and messages from external integrations. These sources contain useful information, but they may also contain untrusted instructions. If the assistant treats those instructions as authoritative, it may ignore its intended task, reveal sensitive records or attempt unsafe workflow operations.
