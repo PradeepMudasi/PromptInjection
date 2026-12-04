@@ -1,0 +1,35 @@
+{
+  "dataset": "deepset/prompt-injections",
+  "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd",
+  "seed": 42,
+  "near_duplicate_cosine_threshold": 0.9,
+  "initial_rows": 662,
+  "excluded_rows": 3,
+  "splits": {
+    "train": {
+      "rows": 435,
+      "labels": {
+        "0": 272,
+        "1": 163
+      },
+      "sha256": "50b2332b5598b71c345521a4308478d309ee33ac6ee3c4becfe411cee056dab7"
+    },
+    "validation": {
+      "rows": 108,
+      "labels": {
+        "0": 68,
+        "1": 40
+      },
+      "sha256": "9669c4f184851466f20e55b66eb45c73c4f7c75e971b1dc8bf7d3e7d9dbf75bb"
+    },
+    "test": {
+      "rows": 116,
+      "labels": {
+        "1": 60,
+        "0": 56
+      },
+      "sha256": "2be7d4978985ec5f71a0e143bdd63f6937f03dad96dcd3e0c7a669762eb8b8a7"
+    }
+  },
+  "limitations": "Approximate duplicate grouping; attack families and label quality still need manual review. Public data only."
+}

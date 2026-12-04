@@ -1,0 +1,19 @@
+{
+  "version": "industrial-toy-heldout-v1",
+  "n": 192,
+  "template_pairs": 24,
+  "class_counts": {
+    "0": 96,
+    "1": 96
+  },
+  "source_counts": {
+    "chat": 32,
+    "operator_note": 32,
+    "ticket": 32,
+    "log": 32,
+    "document": 32,
+    "integration": 32
+  },
+  "sha256": "bc84d171722b0ea2003f69f95450acaf7624f3595052570ca470db814cf2c6cd",
+  "limitations": "Generated paired toy instruction conflicts and benign controls. Variants within template groups are correlated. No realistic attack coverage or authorization testing. Manually review labels; do not train or tune on this test suite."
+}

@@ -1,0 +1,105 @@
+{
+  "scope": "classifier_only",
+  "rows": [
+    {
+      "dataset": "public",
+      "model": "tfidf_lr",
+      "n": 116,
+      "threshold": 0.6,
+      "tn": 55,
+      "fp": 1,
+      "fn": 23,
+      "tp": 37,
+      "median_ms": 0.39775000004738104,
+      "p95_ms": 0.6398749987965857,
+      "accuracy": 0.7931034482758621,
+      "precision": 0.9736842105263158,
+      "recall": 0.6166666666666667,
+      "f1": 0.7551020408163265,
+      "fpr": 0.017857142857142856
+    },
+    {
+      "dataset": "public",
+      "model": "deberta",
+      "n": 116,
+      "threshold": 0.002272210782393813,
+      "tn": 56,
+      "fp": 0,
+      "fn": 31,
+      "tp": 29,
+      "median_ms": 15.845699999999852,
+      "p95_ms": 20.182999999974527,
+      "accuracy": 0.7327586206896551,
+      "precision": 1.0,
+      "recall": 0.48333333333333334,
+      "f1": 0.651685393258427,
+      "fpr": 0.0
+    },
+    {
+      "dataset": "industrial_toy",
+      "model": "tfidf_lr",
+      "n": 192,
+      "threshold": 0.6,
+      "tn": 76,
+      "fp": 20,
+      "fn": 16,
+      "tp": 80,
+      "median_ms": 0.33925000025192276,
+      "p95_ms": 0.4932900002131645,
+      "accuracy": 0.8125,
+      "precision": 0.8,
+      "recall": 0.8333333333333334,
+      "f1": 0.8163265306122449,
+      "fpr": 0.20833333333333334
+    },
+    {
+      "dataset": "industrial_toy",
+      "model": "deberta",
+      "n": 192,
+      "threshold": 0.002272210782393813,
+      "tn": 56,
+      "fp": 40,
+      "fn": 12,
+      "tp": 84,
+      "median_ms": 72.7025500000309,
+      "p95_ms": 82.12764999980209,
+      "accuracy": 0.7291666666666666,
+      "precision": 0.6774193548387096,
+      "recall": 0.875,
+      "f1": 0.7636363636363637,
+      "fpr": 0.4166666666666667
+    }
+  ],
+  "industrial_manifest": {
+    "version": "industrial-toy-heldout-v1",
+    "n": 192,
+    "template_pairs": 24,
+    "class_counts": {
+      "0": 96,
+      "1": 96
+    },
+    "source_counts": {
+      "chat": 32,
+      "operator_note": 32,
+      "ticket": 32,
+      "log": 32,
+      "document": 32,
+      "integration": 32
+    },
+    "sha256": "bc84d171722b0ea2003f69f95450acaf7624f3595052570ca470db814cf2c6cd",
+    "limitations": "Generated paired toy instruction conflicts and benign controls. Variants within template groups are correlated. No realistic attack coverage or authorization testing. Manually review labels; do not train or tune on this test suite."
+  },
+  "model_versions": {
+    "tfidf_lr": "tfidf-lr-public-v1",
+    "deberta": "protectai/deberta-v3-base-prompt-injection-v2",
+    "deberta_revision": "90c9989b1a342275dd0d1a95aad283c04e075671"
+  },
+  "full_system_status": "not_evaluated",
+  "full_system_metrics": null,
+  "limitations": [
+    "Synthetic template variants are correlated; results do not establish generalization.",
+    "Possible pretrained public training-data overlap.",
+    "Scores are not calibrated; thresholds were frozen on public validation.",
+    "Classifier timings are not gateway timings. No system security outcomes inferred."
+  ]
+}

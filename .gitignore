@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Keep downloaded datasets and trained model weights out of the repository.
+data/raw/
+data/processed/
+ml/artifacts/*.joblib
+ml/artifacts/*.safetensors
+ml/artifacts/*.bin
+ml/artifacts/checkpoint-*/

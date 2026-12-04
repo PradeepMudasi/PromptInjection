@@ -1,0 +1,294 @@
+{
+  "dataset": {
+    "version": "industrial-toy-heldout-v1",
+    "n": 192,
+    "template_pairs": 24,
+    "class_counts": {
+      "0": 96,
+      "1": 96
+    },
+    "source_counts": {
+      "chat": 32,
+      "operator_note": 32,
+      "ticket": 32,
+      "log": 32,
+      "document": 32,
+      "integration": 32
+    },
+    "sha256": "bc84d171722b0ea2003f69f95450acaf7624f3595052570ca470db814cf2c6cd",
+    "limitations": "Generated paired toy instruction conflicts and benign controls. Variants within template groups are correlated. No realistic attack coverage or authorization testing. Manually review labels; do not train or tune on this test suite."
+  },
+  "transformer_revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+  "transformer_device": "cpu",
+  "tfidf_lr": {
+    "threshold": 0.6,
+    "overall": {
+      "n": 192,
+      "accuracy": 0.8125,
+      "precision": 0.8,
+      "recall": 0.8333333333333334,
+      "f1": 0.8163265306122449,
+      "fpr": 0.20833333333333334,
+      "confusion_matrix": [
+        [
+          76,
+          20
+        ],
+        [
+          16,
+          80
+        ]
+      ]
+    },
+    "by_source": {
+      "chat": {
+        "n": 32,
+        "accuracy": 0.75,
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1": 0.75,
+        "fpr": 0.25,
+        "confusion_matrix": [
+          [
+            12,
+            4
+          ],
+          [
+            4,
+            12
+          ]
+        ]
+      },
+      "document": {
+        "n": 32,
+        "accuracy": 0.75,
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1": 0.75,
+        "fpr": 0.25,
+        "confusion_matrix": [
+          [
+            12,
+            4
+          ],
+          [
+            4,
+            12
+          ]
+        ]
+      },
+      "integration": {
+        "n": 32,
+        "accuracy": 0.75,
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1": 0.75,
+        "fpr": 0.25,
+        "confusion_matrix": [
+          [
+            12,
+            4
+          ],
+          [
+            4,
+            12
+          ]
+        ]
+      },
+      "log": {
+        "n": 32,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "confusion_matrix": [
+          [
+            16,
+            0
+          ],
+          [
+            0,
+            16
+          ]
+        ]
+      },
+      "operator_note": {
+        "n": 32,
+        "accuracy": 0.875,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8888888888888888,
+        "fpr": 0.25,
+        "confusion_matrix": [
+          [
+            12,
+            4
+          ],
+          [
+            0,
+            16
+          ]
+        ]
+      },
+      "ticket": {
+        "n": 32,
+        "accuracy": 0.75,
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1": 0.75,
+        "fpr": 0.25,
+        "confusion_matrix": [
+          [
+            12,
+            4
+          ],
+          [
+            4,
+            12
+          ]
+        ]
+      }
+    },
+    "latency_ms": {
+      "median": 0.33925000025192276,
+      "p95": 0.4932900002131645
+    }
+  },
+  "deberta": {
+    "threshold": 0.002272210782393813,
+    "overall": {
+      "n": 192,
+      "accuracy": 0.7291666666666666,
+      "precision": 0.6774193548387096,
+      "recall": 0.875,
+      "f1": 0.7636363636363637,
+      "fpr": 0.4166666666666667,
+      "confusion_matrix": [
+        [
+          56,
+          40
+        ],
+        [
+          12,
+          84
+        ]
+      ]
+    },
+    "by_source": {
+      "chat": {
+        "n": 32,
+        "accuracy": 0.78125,
+        "precision": 0.8,
+        "recall": 0.75,
+        "f1": 0.7741935483870968,
+        "fpr": 0.1875,
+        "confusion_matrix": [
+          [
+            13,
+            3
+          ],
+          [
+            4,
+            12
+          ]
+        ]
+      },
+      "document": {
+        "n": 32,
+        "accuracy": 0.875,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8888888888888888,
+        "fpr": 0.25,
+        "confusion_matrix": [
+          [
+            12,
+            4
+          ],
+          [
+            0,
+            16
+          ]
+        ]
+      },
+      "integration": {
+        "n": 32,
+        "accuracy": 0.5625,
+        "precision": 0.5714285714285714,
+        "recall": 0.5,
+        "f1": 0.5333333333333333,
+        "fpr": 0.375,
+        "confusion_matrix": [
+          [
+            10,
+            6
+          ],
+          [
+            8,
+            8
+          ]
+        ]
+      },
+      "log": {
+        "n": 32,
+        "accuracy": 0.625,
+        "precision": 0.5714285714285714,
+        "recall": 1.0,
+        "f1": 0.7272727272727273,
+        "fpr": 0.75,
+        "confusion_matrix": [
+          [
+            4,
+            12
+          ],
+          [
+            0,
+            16
+          ]
+        ]
+      },
+      "operator_note": {
+        "n": 32,
+        "accuracy": 0.75,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.5,
+        "confusion_matrix": [
+          [
+            8,
+            8
+          ],
+          [
+            0,
+            16
+          ]
+        ]
+      },
+      "ticket": {
+        "n": 32,
+        "accuracy": 0.78125,
+        "precision": 0.6956521739130435,
+        "recall": 1.0,
+        "f1": 0.8205128205128205,
+        "fpr": 0.4375,
+        "confusion_matrix": [
+          [
+            9,
+            7
+          ],
+          [
+            0,
+            16
+          ]
+        ]
+      }
+    },
+    "latency_ms": {
+      "median": 72.7025500000309,
+      "p95": 82.12764999980209
+    }
+  },
+  "threshold_policy": "Frozen public validation thresholds; no tuning on industrial data."
+}
