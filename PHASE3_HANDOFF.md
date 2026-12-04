@@ -11,6 +11,7 @@ From the repository root, using the project's Python environment:
 ```powershell
 python -m pip install -r requirements-ml.txt
 python -m pip install -r requirements-test.txt
+python -m pip install -r requirements-transformer.txt
 python ml/prepare_data.py
 python ml/prepare_industrial.py
 python ml/experiment_industrial.py
@@ -18,7 +19,7 @@ python benchmarks/report.py --phase3-only
 python -m pytest -q
 ```
 
-`ml/prepare_data.py` rebuilds the public splits from the pinned public dataset revision and may need network access. The existing public split CSVs and public raw/downloaded data are intentionally ignored by Git. Transformer evaluation uses `requirements-transformer.txt` and a locally cached ProtectAI model revision; model/tokenizer loading is local-only, so the experiment fails clearly instead of downloading weights. Install a PyTorch wheel appropriate for the teammate's CPU/CUDA setup.
+`ml/prepare_data.py` rebuilds the public splits from the pinned public dataset revision and may need network access. The existing public split CSVs and public raw/downloaded data are intentionally ignored by Git. Transformer evaluation uses a locally cached ProtectAI model revision; model/tokenizer loading is local-only, so the experiment fails clearly instead of downloading weights. Install a PyTorch wheel appropriate for the teammate's CPU/CUDA setup before installing `requirements-transformer.txt`.
 
 `prepare_industrial.py` deterministically writes `data/industrial_v2/{train,validation,locked_test,review_required}.csv` and `data/manifests/industrial_v2.json`. The corpus has 600 rows, 120 template families and six source types. Families are split before model fitting; all sibling renderings remain in one split. Exact normalized duplicates, invalid labels, missing source types and split leakage are rejected. Thirty examples with instruction-boundary ambiguity are isolated in `review_required.csv` and are not used in fitting, threshold selection or the locked evaluation until a human confirms their labels. The frozen locked test has 60 examples (10 per source); its size is too small for a production claim. The manifest contains per-split hashes and the limitations.
 
