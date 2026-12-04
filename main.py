@@ -1,35 +1,49 @@
 
 import json
 import os
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 
 import jwt
+from fastapi.exceptions import RequestValidationError
+from backend.app.security.validation import validation_error
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pwdlib import PasswordHash
+from pwdlib.exceptions import HashVerificationError, UnknownHashError
 from pydantic import BaseModel, Field, EmailStr
 
 from database import get_connection, create_tables
 from schemas import IndustrialInputRequest, IndustrialInputResponse
 
 
+def signing_key():
+    key = os.environ.get("SECRET_KEY", "")
+    if len(key.encode()) < 32:
+        raise RuntimeError("Set SECRET_KEY to at least 32 random bytes for the prototype")
+    return key
+
+
+@asynccontextmanager
+async def lifespan(app):
+    signing_key()
+    create_tables()
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Industrial AI Security Backend",
     description="Backend API for industrial AI assistant security",
     version="1.0.0"
 )
 
-SECRET_KEY = os.getenv(
-    "SECRET_KEY",
-    "development-secret-key-change-before-deployment"
-)
 ALGORITHM = "HS256"
+app.add_exception_handler(RequestValidationError, validation_error)
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 password_hash = PasswordHash.recommended()
-security = HTTPBearer()
-
-create_tables()
+security = HTTPBearer(auto_error=False)
 
 
 # ---------------- REQUEST MODELS ----------------
@@ -54,17 +68,20 @@ def create_access_token(data: dict):
     )
     to_encode.update({"exp": expire})
 
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return jwt.encode(to_encode, signing_key(), algorithm=ALGORITHM)
 
 
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security)
+    credentials: HTTPAuthorizationCredentials | None = Depends(security)
 ):
+    if credentials is None:
+        raise HTTPException(401, "Authentication required")
     try:
         payload = jwt.decode(
             credentials.credentials,
-            SECRET_KEY,
-            algorithms=[ALGORITHM]
+            signing_key(),
+            algorithms=[ALGORITHM],
+            options={"require": ["exp", "sub"]},
         )
         username = payload.get("sub")
 
@@ -230,10 +247,11 @@ def login(user: UserLogin):
     db_user = cursor.fetchone()
     conn.close()
 
-    if db_user is None or not password_hash.verify(
-        user.password,
-        db_user["password_hash"]
-    ):
+    try:
+        valid = db_user is not None and password_hash.verify(user.password, db_user["password_hash"])
+    except (UnknownHashError, HashVerificationError):
+        valid = False
+    if not valid:
         raise HTTPException(
             status_code=401,
             detail="Invalid username or password"
