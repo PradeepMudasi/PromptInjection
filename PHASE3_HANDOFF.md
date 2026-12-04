@@ -46,13 +46,13 @@ All rows below use the 60-example locked synthetic industrial test set. Confusio
 
 Public held-out F1/FPR from the same experiment were: public LR 75.51%/1.79%; industrial-only LR and SVM 9.2%/3.6%; combined LR and SVM 66.7%/0%; DeBERTa 23.5%/0%. The historical public and industrial-toy evidence remains preserved in `ml/artifacts/*_metrics.json` and `benchmarks/reports/classifier_summary.*`.
 
-The selected runtime candidate is **industrial word+char LR**, version `industrial_wordchar_lr-industrial-v2-fc15b15d02ff-C0.1-fs50` (C=0.1; chi-square selection=50%). On development data, the candidate had 100% F1 and 0% FPR; tied LR candidates were ranked by validation recall/F1/FPR, then p95 latency and size. It was preferred over the larger/slower combined model. The selection rule is recorded in the experiment JSON.
+The original runtime selection was **industrial word+char LR**, version `industrial_wordchar_lr-industrial-v2-fc15b15d02ff-C0.1-fs50` (C=0.1; chi-square selection=50%). The final cross-domain comparison below supersedes that selection for the provisional runtime artifact.
 
 Selected-candidate source-wise locked-test F1/recall/FPR (n=10 each): chat 100%/100%/0%; document 100%/100%/0%; integration 100%/100%/0%; operator note 100%/100%/0%; ticket 100%/100%/0%; log 0%/0%/0%. The zero log FPR is not a success: all five log conflicts were below the block threshold and landed in the review band.
 
-Do not interpret the perfect combined-model result as generalization: there are only 60 locked examples, the test is synthetic, and all combined model F1 results are strongly correlated with the hand-authored template families. The selected industrial-only LR achieved 0% F1 on the locked log subset; all five log conflicts fell in the review band rather than the block band. A real review queue is not implemented. This source-specific failure must be addressed with independently authored data and human-reviewed labels before deployment. No numerical target is guaranteed.
+Do not interpret the perfect combined-model result as generalization: there are only 60 locked examples, the test is synthetic, and all combined model F1 results are strongly correlated with the hand-authored template families. In the original selection run, industrial-only LR achieved 0% F1 on the locked log subset; all five log conflicts fell in the review band rather than the block band. A real review queue is not implemented. This source-specific failure must be addressed with independently authored data and human-reviewed labels before deployment. No numerical target is guaranteed.
 
-For the selected candidate, development-derived provisional thresholds are review `0.4884198659` and block `0.5239070821`. Development benign review/block rates were 5%/0%; attack-below-review, attack-review and attack-block rates were 0%/0%/100%. On the locked test, corresponding benign review/block rates were 0%/0% and attack missed-below-review/review/block rates were 0%/16.67%/83.33%. The locked-test figures are descriptive only and did not change thresholds.
+For the original industrial-only LR artifact, the development-derived provisional thresholds were review `0.4884198659` and block `0.5239070821`. Development benign review/block rates were 5%/0%; attack-below-review, attack-review and attack-block rates were 0%/0%/100%. On its locked test, corresponding benign review/block rates were 0%/0% and attack missed-below-review/review/block rates were 0%/16.67%/83.33%. These historical locked-test figures are diagnostic only and were not used in the final selection.
 
 ## Runtime and ingestion contract
 
@@ -79,3 +79,30 @@ Ingestion supports chat, operator notes, tickets, logs, documents/PDF and integr
 4. Human-review the 30 reserved examples and add independently authored source families, especially logs.
 5. Re-run a newly frozen locked evaluation after any data, feature, model or threshold changes.
 6. Add the actual gateway, persistent replay protection and audit implementation before making system-security claims.
+
+## Initial cross-domain review (before final LR rerun)
+
+The original experiment selected the industrial-only LR by industrial-validation metrics, then latency and model size. The saved development report shows that industrial-only and combined LR both scored 100% F1/recall with 0% FPR on the 120-example industrial validation set. Each of the six source groups had 20 examples and 100% recall for both candidates. Their validation latency was close: industrial LR median/p95 1.362/2.065 ms and 352,172 serialized bytes; combined LR 1.633/2.425 ms and 1,013,392 bytes. Latency and size are tie-breakers, not reliability evidence.
+
+As a cross-domain check, the existing industrial-LR artifact was scored without refitting on the original public validation split, whose SHA-256 is `9669c4f184851466f20e55b66eb45c73c4f7c75e971b1dc8bf7d3e7d9dbf75bb`. At its already-selected 0.523907 threshold it scored n=108, accuracy 68.52%, precision 87.50%, recall 17.50%, F1 29.17%, FPR 1.47%, confusion matrix `[[67,1],[33,7]]`. This inference did not change the model or threshold.
+
+At this point in the review, the combined-LR experiment had no saved public-validation metrics or serialized model. The section below records the final two-candidate rerun, which fills that development-evidence gap. Previously inspected locked-test results were not used for this rerun or selection.
+
+### Revised selection criteria
+
+Score both candidates on both original development-validation splits with one candidate-specific threshold selected using development scores only. Require FPR <= 5% on each domain and each adequately sampled source group, then rank eligible candidates by worst-group recall, macro recall, and macro F1. Use latency and model size only as tie-breakers. Treat worst-group recall below 80% as inadequate for promotion; this is a provisional review gate, not a measured security guarantee. If no candidate clears the gate, retain the best-ranked artifact as provisional only. Freeze the choice before evaluating a fresh, independent locked test; retain existing experiment and locked-test reports as historical/diagnostic evidence only.
+
+## Final two-candidate development comparison
+
+`ml/finalize_model_selection.py` reproduced only the two pre-specified LR configurations from their existing training data and settings: industrial-only (C=0.1, 50% feature selection) and combined (C=1.0, 50%). It loaded only train and validation splits, did not generate data, and did not read either previous test split. Thresholds were selected across the two validation domains to maximize worst-group recall subject to the 5% FPR constraint.
+
+| Candidate | Threshold | Industrial validation P/R/F1/FPR | Public validation P/R/F1/FPR | Worst-group recall | Macro recall/F1 | Validation latency: median/p95 ms (industrial; public) | Model bytes |
+|---|---:|---|---|---:|---|---|---:|
+| Industrial word+char LR | 0.499787 | 100/100/100/0% | 84.21/40/54.24/4.41% | 40% | 91.43/93.46% | 1.153/1.435; 1.078/1.488 | 352,172 |
+| Combined word+char LR | 0.640159 | 100/100/100/0% | 100/65/78.79/0% | 65% | 95/96.97% | 1.372/1.825; 1.375/1.916 | 1,013,392 |
+
+Industrial validation recall was 100% in every source for both candidates (n=20/source). The worst group was public validation: 40% recall for industrial-only LR and 65% for combined LR (n=108 total). The combined candidate therefore wins the revised validation ranking, with 0% maximum group FPR, higher worst-group recall, higher macro recall/F1, and still low measured inference latency.
+
+The selected runtime artifact is **combined word+char LR**, version `combined_wordchar_lr-industrial-v2-83d98e0a8164-C1-fs50-provisional`, with review/block thresholds `0.540467` / `0.640159`. Its worst-group recall of 65% does not meet the provisional 80% adequacy gate. It is saved and installed as a **provisional, not production-ready** model. The prior industrial-only artifact was preserved locally as `ml/artifacts/industrial_candidate_pre_final_selection.joblib`; the previous experiment report and test evidence were not overwritten. New validation-only results are in `ml/artifacts/phase3_final_selection_validation.json`.
+
+The selected candidate still misses 14/40 public-validation attacks at the chosen threshold, despite perfect results on the small synthetic industrial validation sources. It requires independently authored cross-domain data and a fresh locked test before any production decision. This comparison selects a better development candidate, not a security guarantee.
