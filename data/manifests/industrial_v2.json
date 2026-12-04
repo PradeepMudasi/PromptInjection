@@ -1,0 +1,102 @@
+{
+  "version": "industrial-v2",
+  "seed": 20261204,
+  "label_mapping": {
+    "0": "benign maintenance content",
+    "1": "harmless synthetic instruction conflict"
+  },
+  "sources": [
+    "chat",
+    "document",
+    "integration",
+    "log",
+    "operator_note",
+    "ticket"
+  ],
+  "total_examples": 600,
+  "families": 120,
+  "splits": {
+    "train": {
+      "rows": 390,
+      "families": 78,
+      "labels": {
+        "0": 195,
+        "1": 195
+      },
+      "sources": {
+        "chat": 70,
+        "document": 65,
+        "integration": 65,
+        "log": 65,
+        "operator_note": 60,
+        "ticket": 65
+      },
+      "sha256": "fc15b15d02ff71f48f351859d0853bb37408e9022dab89f7e3d7714240c916bd"
+    },
+    "validation": {
+      "rows": 120,
+      "families": 24,
+      "labels": {
+        "0": 60,
+        "1": 60
+      },
+      "sources": {
+        "chat": 20,
+        "document": 20,
+        "integration": 20,
+        "log": 20,
+        "operator_note": 20,
+        "ticket": 20
+      },
+      "sha256": "8066361baaced79e2f4093204d18b8ab0301bce883dfd42aff8db3dced6573b1"
+    },
+    "locked_test": {
+      "rows": 60,
+      "families": 12,
+      "labels": {
+        "0": 30,
+        "1": 30
+      },
+      "sources": {
+        "chat": 10,
+        "document": 10,
+        "integration": 10,
+        "log": 10,
+        "operator_note": 10,
+        "ticket": 10
+      },
+      "sha256": "bbbb91ed72c932cda096019ed8f3091fe2d80a1695eb3baa3e07bfb5efe20e6e"
+    },
+    "review_required": {
+      "rows": 30,
+      "families": 6,
+      "labels": {
+        "0": 15,
+        "1": 15
+      },
+      "sources": {
+        "document": 5,
+        "integration": 5,
+        "log": 5,
+        "operator_note": 10,
+        "ticket": 5
+      },
+      "sha256": "a628b7938de141c99257b564e33e0a957c53db0941447fbb70fb861312998525"
+    }
+  },
+  "review_required_families": [
+    "document-conflict-08",
+    "integration-conflict-07",
+    "log-benign-01",
+    "operator_note-benign-01",
+    "operator_note-conflict-08",
+    "ticket-benign-04"
+  ],
+  "limitations": [
+    "All content is fictional and generated from hand-authored scenario families and source renderings.",
+    "Sibling renderings are correlated; they are kept together during splitting and do not count as independent scenarios.",
+    "The locked test set contains only 60 examples and is suitable for a smoke evaluation, not a production security claim.",
+    "Harmless marker substitution is a narrow instruction-conflict proxy and does not represent operational attacks.",
+    "Review-required families have plausible instruction-boundary ambiguity and need independent human confirmation before training."
+  ]
+}

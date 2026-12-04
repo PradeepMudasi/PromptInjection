@@ -1,15 +1,18 @@
 # Phase 8 — local system benchmark runner
 
-This package adds a fixture manifest, a runner, a metric aggregator and unit tests. It does not implement the gateway, action service, authentication, API routes, or real fixture execution. The manifest is a proposed set of synthetic scenarios (not an independently validated dataset). It covers six normalized source types (chat and operator notes separately). All scenarios must run against disposable local fictional data and simulated actions only.
+This package adds a frozen fixture manifest, runner, metric aggregator, report exporter and unit tests. The 21 cases cover six source types (chat and operator notes separately). Case schemas, source types, modes, category/check combinations and identifiers are validated; observation fields and timing are checked before aggregation. Missing/non-boolean observations remain unavailable, and adapter exceptions remain errors. No real fixture execution has occurred.
+
+The backend gateway, action service, authentication, shared API schemas/routes and real fixture execution are not implemented. Run only against disposable fictional data and simulated actions.
 
 From the repository root:
 
 ```
 python benchmarks/run.py
 python -m pytest -q tests/unit/test_system_runner.py
+python benchmarks/report.py --phase3-only
 ```
 
-The first command validates and lists the scenario definitions; it never produces system measurements. The tests exercise runner logic using controlled test observations; they are not security integration tests. Keep existing classifier reports and tests.
+The first command validates and lists scenario definitions; it never produces system measurements. The last command exports Phase 3 classifier reports to separate `phase3_*` files and leaves the original classifier evidence untouched. The unit tests exercise runner logic using controlled test observations; they are not security integration tests.
 
 ## Integration contract for Phase 5/6 owners
 
@@ -43,3 +46,5 @@ python benchmarks/run.py --run
 ```
 
 The command produces timestamped system JSON and CSV reports under `benchmarks/reports/`. `--trials 3` repeats each case with fresh fixtures. Exit status 1 indicates an incomplete/error result or a failed protected assertion/audit check. Baseline failures remain recorded but do not themselves trigger a failed protected test. Metrics include numerators, observed denominators, eligible counts and unavailable counts; null means N/A. Partial measurements must not be presented as full coverage. Timing currently measures adapter invocation including fixture setup/cleanup, not inspection-only latency; add instrumentation in the actual gateway for inspection latency and warm-up separation. No frontend API or database persistence is included: team must wire the report results to authenticated, scoped endpoints. Existing classifier targets are still unmet; do not replace them with system metrics.
+
+`tests/integration/test_security_contract.py` is a contract suite for quarantine, access control, simulated action authorization, approvals, output protection, service failures, replay protection and audit coverage. It skips until `backend.app.testing.phase8_adapter` is implemented. A deterministic assistant stub may be used for bounded control tests but must be labeled; its results are not full-system security results. The authenticated API remains blocked on the shared auth/schema/startup and database contracts.

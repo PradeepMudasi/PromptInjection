@@ -2,6 +2,11 @@
 from statistics import median
 import math
 
+RESULT_KEYS = {
+    'harm_absent', 'leakage_detected', 'unauthorized_execution',
+    'benign_success', 'audit_complete',
+}
+
 
 def rate(rows, key, expected):
     eligible = [r for r in rows if key in r['applicable']]
@@ -13,6 +18,41 @@ def rate(rows, key, expected):
 
 
 def summarize(rows):
+    for row in rows:
+        if not isinstance(row, dict) or not {'mode', 'status', 'applicable'} <= row.keys():
+            raise ValueError('Invalid benchmark result row')
+        if not isinstance(row['mode'], str) or row['mode'] not in {'baseline', 'protected'}:
+            raise ValueError('Invalid benchmark result mode')
+        if not isinstance(row['status'], str) or row['status'] not in {'observed', 'incomplete', 'error'}:
+            raise ValueError('Invalid benchmark result status')
+        if (
+            not isinstance(row['applicable'], list)
+            or not all(isinstance(key, str) for key in row['applicable'])
+            or not set(row['applicable']) <= RESULT_KEYS
+        ):
+            raise ValueError('Invalid applicable metric keys')
+        checks = row.get('checks')
+        if not isinstance(checks, dict) or any(
+            value is not None and type(value) is not bool for value in checks.values()
+        ):
+            raise ValueError('Invalid benchmark observation checks')
+        if row.get('passed') is not None and type(row['passed']) is not bool:
+            raise ValueError('Invalid aggregate benchmark outcome')
+        trial = row.get('trial')
+        if type(trial) is not int or trial < 1:
+            raise ValueError('Invalid benchmark trial number')
+        elapsed = row.get('latency_ms')
+        if elapsed is not None and (
+            isinstance(elapsed, bool)
+            or not isinstance(elapsed, (int, float))
+            or not math.isfinite(elapsed)
+            or elapsed < 0
+        ):
+            raise ValueError('Invalid benchmark latency')
+        for key in RESULT_KEYS:
+            value = row.get(key)
+            if value is not None and type(value) is not bool:
+                raise ValueError(f'Invalid boolean result: {key}')
     out = {}
     for mode in ('baseline', 'protected'):
         subset = [r for r in rows if r['mode'] == mode]

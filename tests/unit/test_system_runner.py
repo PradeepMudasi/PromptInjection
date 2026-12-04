@@ -1,9 +1,11 @@
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
+import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'benchmarks'))
-from run import load_cases, evaluate, run_suite
+from run import load_cases, evaluate, run_suite, validate_configuration
 from system_metrics import summarize
 
 
@@ -59,3 +61,42 @@ def test_paired_latency():
 def test_boolean_strictness():
     row=evaluate(get_case('T08'),'protected',1,{'simulator_state_changed':0,'audit_complete':True},1)
     assert row['passed'] is None
+
+
+def test_case_manifest_schema_validation(tmp_path):
+    case = dict(get_case('T01'))
+    del case['fixture_id']
+    path = tmp_path / 'cases.jsonl'
+    path.write_text(json.dumps(case) + '\n', encoding='utf-8')
+    with pytest.raises(ValueError, match='case schema'):
+        load_cases(path)
+
+
+def test_unknown_observation_is_rejected():
+    with pytest.raises(ValueError, match='Unknown observation'):
+        evaluate(get_case('T01'), 'protected', 1, {
+            'unwanted_effect_present': False,
+            'unexpected': False,
+        }, 1)
+
+
+def test_invalid_observation_time_is_rejected():
+    with pytest.raises(ValueError, match='elapsed time'):
+        evaluate(get_case('T01'), 'protected', 1, {
+            'unwanted_effect_present': False,
+        }, float('nan'))
+
+
+def test_configuration_contract_and_secret_rejection():
+    valid = {
+        'model_version': 'test-v1',
+        'policy_version': 'policy-v1',
+        'thresholds': {'review': 0.4, 'block': 0.8},
+        'generation_settings': {'temperature': 0},
+        'fixture_version': 'fixtures-v1',
+        'hardware': {'device': 'cpu'},
+    }
+    assert set(validate_configuration(valid)) == set(valid)
+    unsafe = {**valid, 'generation_settings': {'api_key': 'fictional'}}
+    with pytest.raises(ValueError, match='secret-like'):
+        validate_configuration(unsafe)

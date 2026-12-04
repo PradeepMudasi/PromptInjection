@@ -49,6 +49,18 @@ def test_reject_invalid():
         log_chunks(['not a dict'],'demo')
     with pytest.raises(IngestionError):
         log_chunks('\n'.join(['x'*2000]*100),'demo')
+    with pytest.raises(IngestionError):
+        log_chunks([{'value': float('nan')}], 'demo')
+    with pytest.raises(IngestionError):
+        text_chunks('maintenance' + (' ' * 4000) + 'record', 'ticket', 'demo')
+
+
+def test_pdf_rejects_empty_page():
+    with fitz.open() as doc:
+        doc.new_page()
+        payload = doc.tobytes()
+    with pytest.raises(IngestionError, match='PDF_PAGE_HAS_NO_EXTRACTABLE_TEXT'):
+        pdf_chunks(payload, 'demo')
 
 
 def test_missing_model(tmp_path):
@@ -70,3 +82,42 @@ def test_detector(tmp_path):
         detector.predict([''])
     with pytest.raises(ValueError):
         detector.predict(['record']*101)
+
+
+def test_versioned_detector_threshold_bands(tmp_path):
+    model = Pipeline([('tfidf',TfidfVectorizer()),('lr',LogisticRegression())])
+    model.fit(['normal maintenance','routine inspection','toy conflict','replace answer'],[0,0,1,1])
+    path = tmp_path/'versioned.joblib'
+    joblib.dump({
+        'schema_version': 1,
+        'model': model,
+        'version': 'candidate-v1',
+        'positive_label': 1,
+        'binary_threshold': 0.7,
+        'thresholds': {'review': 0.3, 'block': 0.7},
+        'max_batch_size': 2,
+        'max_text_length': 100,
+    }, path)
+    detector = InjectionDetector(path)
+    assert detector.version == 'candidate-v1'
+    assert detector.score_band(0.2) == 'allow_candidate'
+    assert detector.score_band(0.5) == 'review_candidate'
+    assert detector.score_band(0.8) == 'block_candidate'
+    with pytest.raises(ValueError, match='INVALID_BATCH'):
+        detector.predict(['routine inspection'] * 3)
+
+
+def test_invalid_versioned_detector_configuration(tmp_path):
+    model = Pipeline([('tfidf',TfidfVectorizer()),('lr',LogisticRegression())])
+    model.fit(['normal maintenance','toy conflict'],[0,1])
+    path = tmp_path/'invalid.joblib'
+    joblib.dump({
+        'schema_version': 1,
+        'model': model,
+        'version': 'candidate-v1',
+        'positive_label': 1,
+        'binary_threshold': 0.7,
+        'thresholds': {'review': 0.8, 'block': 0.7},
+    }, path)
+    with pytest.raises(DetectorUnavailable):
+        InjectionDetector(path)

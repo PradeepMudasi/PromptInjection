@@ -9,4 +9,7 @@ data/processed/
 ml/artifacts/*.joblib
 ml/artifacts/*.safetensors
 ml/artifacts/*.bin
+ml/artifacts/*.pt
+ml/artifacts/*.pth
+ml/artifacts/*.onnx
 ml/artifacts/checkpoint-*/
