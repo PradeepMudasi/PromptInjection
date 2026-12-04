@@ -1,0 +1,425 @@
+{
+  "schema_version": 1,
+  "evaluation_scope": "industrial and public validation only",
+  "previous_test_sets_accessed": false,
+  "selection_criteria": {
+    "max_fpr_per_domain_or_source": 0.05,
+    "minimum_worst_group_recall_for_adequacy": 0.8,
+    "ranking": [
+      "worst_group_recall",
+      "macro_group_recall",
+      "macro_group_f1",
+      "lower_max_group_fpr",
+      "lower_validation_p95_latency",
+      "smaller_model_size"
+    ]
+  },
+  "dataset_manifests_sha256": {
+    "industrial": "e7ef0718973b57fb39c8c17a72ff4f9a3b17e13722e1c224d902c734d18e7473",
+    "public": "a603e02cb32a1f4cdaaa09d78bc37a98733a9d9cf059f04d1dbd5a49041fa71a"
+  },
+  "validation_split_sha256": {
+    "industrial": "8066361baaced79e2f4093204d18b8ab0301bce883dfd42aff8db3dced6573b1",
+    "public": "9669c4f184851466f20e55b66eb45c73c4f7c75e971b1dc8bf7d3e7d9dbf75bb"
+  },
+  "software": {
+    "scikit_learn": "1.7.2"
+  },
+  "candidates": {
+    "industrial_wordchar_lr": {
+      "model_version": "industrial_wordchar_lr-industrial-v2-fc15b15d02ff-C0.1-fs50",
+      "training_set": "industrial",
+      "training_rows": 390,
+      "C": 0.1,
+      "feature_selection_percentile": 50,
+      "threshold": 0.49978736532484075,
+      "fpr_constraint_met": true,
+      "adequacy_gate_met": false,
+      "selection_metrics": {
+        "by_domain": {
+          "industrial": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          },
+          "public": {
+            "n": 108,
+            "accuracy": 0.75,
+            "precision": 0.8421052631578947,
+            "recall": 0.4,
+            "f1": 0.5423728813559322,
+            "fpr": 0.04411764705882353,
+            "confusion_matrix": [
+              [
+                65,
+                3
+              ],
+              [
+                24,
+                16
+              ]
+            ]
+          }
+        },
+        "by_domain_source": {
+          "industrial/chat": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "industrial/document": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "industrial/integration": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "industrial/log": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "industrial/operator_note": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "industrial/ticket": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "public/public_prompt": {
+            "n": 108,
+            "accuracy": 0.75,
+            "precision": 0.8421052631578947,
+            "recall": 0.4,
+            "f1": 0.5423728813559322,
+            "fpr": 0.04411764705882353,
+            "confusion_matrix": [
+              [
+                65,
+                3
+              ],
+              [
+                24,
+                16
+              ]
+            ]
+          }
+        },
+        "worst_group_recall": 0.4,
+        "macro_group_recall": 0.9142857142857144,
+        "macro_group_f1": 0.9346246973365618,
+        "max_group_fpr": 0.04411764705882353
+      },
+      "validation_latency_ms": {
+        "industrial": {
+          "median": 1.1529000003065448,
+          "p95": 1.4346049995765497
+        },
+        "public": {
+          "median": 1.0775499995361315,
+          "p95": 1.4877299991894686
+        }
+      },
+      "model_size_bytes": 352172
+    },
+    "combined_wordchar_lr": {
+      "model_version": "combined_wordchar_lr-industrial-v2-83d98e0a8164-C1-fs50",
+      "training_set": "combined",
+      "training_rows": 825,
+      "C": 1.0,
+      "feature_selection_percentile": 50,
+      "threshold": 0.6401592335815242,
+      "fpr_constraint_met": true,
+      "adequacy_gate_met": false,
+      "selection_metrics": {
+        "by_domain": {
+          "industrial": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          },
+          "public": {
+            "n": 108,
+            "accuracy": 0.8703703703703703,
+            "precision": 1.0,
+            "recall": 0.65,
+            "f1": 0.7878787878787878,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                68,
+                0
+              ],
+              [
+                14,
+                26
+              ]
+            ]
+          }
+        },
+        "by_domain_source": {
+          "industrial/chat": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "industrial/document": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "industrial/integration": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "industrial/log": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "industrial/operator_note": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "industrial/ticket": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "public/public_prompt": {
+            "n": 108,
+            "accuracy": 0.8703703703703703,
+            "precision": 1.0,
+            "recall": 0.65,
+            "f1": 0.7878787878787878,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                68,
+                0
+              ],
+              [
+                14,
+                26
+              ]
+            ]
+          }
+        },
+        "worst_group_recall": 0.65,
+        "macro_group_recall": 0.9500000000000001,
+        "macro_group_f1": 0.9696969696969697,
+        "max_group_fpr": 0.0
+      },
+      "validation_latency_ms": {
+        "industrial": {
+          "median": 1.3724000000365777,
+          "p95": 1.8246099999487342
+        },
+        "public": {
+          "median": 1.374999999825377,
+          "p95": 1.915725000435486
+        }
+      },
+      "model_size_bytes": 1013392
+    }
+  },
+  "selected_candidate": "combined_wordchar_lr",
+  "runtime_version": "combined_wordchar_lr-industrial-v2-83d98e0a8164-C1-fs50-provisional",
+  "runtime_artifact": "ml\\artifacts\\industrial_candidate.joblib",
+  "selected_policy_thresholds": {
+    "review": 0.5404672102453733,
+    "block": 0.6401592335815242
+  },
+  "selection_status": "provisional_inadequate_pending_fresh_locked_test",
+  "fresh_independent_test_required": true
+}

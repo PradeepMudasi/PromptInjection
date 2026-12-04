@@ -19,6 +19,7 @@ factory.db
 
 # Python cache and bytecode
 __pycache__/
+.pytest_cache/
 *.py[cod]
 *$py.class
 *.pyo
@@ -30,3 +31,16 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Downloaded datasets
+data/raw/
+data/processed/
+
+# Generated model weights
+ml/artifacts/*.joblib
+ml/artifacts/*.safetensors
+ml/artifacts/*.bin
+ml/artifacts/*.pt
+ml/artifacts/*.pth
+ml/artifacts/*.onnx
+ml/artifacts/checkpoint-*/

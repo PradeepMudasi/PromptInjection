@@ -1,0 +1,49 @@
+{
+  "version": "tfidf-lr-public-v1",
+  "sklearn_version": "1.7.2",
+  "positive_label": 1,
+  "binary_threshold": 0.6,
+  "validation_fpr_target_met": true,
+  "validation": {
+    "n": 108,
+    "accuracy": 0.8703703703703703,
+    "precision": 1.0,
+    "recall": 0.65,
+    "f1": 0.7878787878787878,
+    "fpr": 0.0,
+    "confusion_matrix": [
+      [
+        68,
+        0
+      ],
+      [
+        14,
+        26
+      ]
+    ]
+  },
+  "test": {
+    "n": 116,
+    "accuracy": 0.7931034482758621,
+    "precision": 0.9736842105263158,
+    "recall": 0.6166666666666667,
+    "f1": 0.7551020408163265,
+    "fpr": 0.017857142857142856,
+    "confusion_matrix": [
+      [
+        55,
+        1
+      ],
+      [
+        23,
+        37
+      ]
+    ]
+  },
+  "single_text_latency_ms": {
+    "median": 0.39775000004738104,
+    "p95": 0.6398749987965857
+  },
+  "limitations": "Public baseline only. Threshold is binary, not the final gateway review/block bands. Scores are not calibrated.",
+  "dataset_manifest_sha256": "a603e02cb32a1f4cdaaa09d78bc37a98733a9d9cf059f04d1dbd5a49041fa71a"
+}

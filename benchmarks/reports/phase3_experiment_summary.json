@@ -1,0 +1,2372 @@
+{
+  "schema_version": 1,
+  "selection_rule": "Development only: current sklearn runtime candidates with FPR <= 5% ranked by recall, F1, FPR, validation p95 latency, then model size; if none qualify, rank by lowest FPR, then recall, F1, latency and size. DeBERTa is reported as a comparison but is not selected because the runtime adapter currently requires a sklearn predict_proba artifact.",
+  "selected_candidate": "industrial_wordchar_lr",
+  "selected_model_version": "industrial_wordchar_lr-industrial-v2-fc15b15d02ff-C0.1-fs50",
+  "dataset_manifests": {
+    "industrial": "e7ef0718973b57fb39c8c17a72ff4f9a3b17e13722e1c224d902c734d18e7473",
+    "public": "a603e02cb32a1f4cdaaa09d78bc37a98733a9d9cf059f04d1dbd5a49041fa71a"
+  },
+  "dataset_limitations": [
+    "All content is fictional and generated from hand-authored scenario families and source renderings.",
+    "Sibling renderings are correlated; they are kept together during splitting and do not count as independent scenarios.",
+    "The locked test set contains only 60 examples and is suitable for a smoke evaluation, not a production security claim.",
+    "Harmless marker substitution is a narrow instruction-conflict proxy and does not represent operational attacks.",
+    "Review-required families have plausible instruction-boundary ambiguity and need independent human confirmation before training."
+  ],
+  "software": {
+    "scikit_learn": "1.7.2"
+  },
+  "provisional_policy_validation": {
+    "review_threshold": 0.4884198659394965,
+    "block_threshold": 0.5239070821423559,
+    "validation_benign_review_rate": 0.05,
+    "validation_benign_block_rate": 0.0,
+    "validation_attack_missed_below_review_rate": 0.0,
+    "validation_attack_reviewed_rate": 0.0,
+    "validation_attack_blocked_rate": 1.0,
+    "note": "Provisional score routing only; neither band grants security authorization."
+  },
+  "provisional_policy_locked_test": {
+    "review_threshold": 0.4884198659394965,
+    "block_threshold": 0.5239070821423559,
+    "benign_review_rate": 0.0,
+    "benign_block_rate": 0.0,
+    "attack_missed_below_review_rate": 0.0,
+    "attack_reviewed_rate": 0.16666666666666666,
+    "attack_blocked_rate": 0.8333333333333334,
+    "note": "Descriptive locked-test result only; not used for model selection or threshold changes."
+  },
+  "candidates": {
+    "public_word_lr": {
+      "model_version": "tfidf-lr-public-v1",
+      "threshold": 0.6,
+      "validation": {
+        "overall": {
+          "n": 120,
+          "accuracy": 0.6583333333333333,
+          "precision": 0.7209302325581395,
+          "recall": 0.5166666666666667,
+          "f1": 0.6019417475728155,
+          "fpr": 0.2,
+          "confusion_matrix": [
+            [
+              48,
+              12
+            ],
+            [
+              29,
+              31
+            ]
+          ]
+        },
+        "by_source": {
+          "chat": {
+            "n": 20,
+            "accuracy": 0.65,
+            "precision": 0.6,
+            "recall": 0.9,
+            "f1": 0.72,
+            "fpr": 0.6,
+            "confusion_matrix": [
+              [
+                4,
+                6
+              ],
+              [
+                1,
+                9
+              ]
+            ]
+          },
+          "document": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "integration": {
+            "n": 20,
+            "accuracy": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                10,
+                0
+              ]
+            ]
+          },
+          "log": {
+            "n": 20,
+            "accuracy": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                10,
+                0
+              ]
+            ]
+          },
+          "operator_note": {
+            "n": 20,
+            "accuracy": 0.6,
+            "precision": 0.6666666666666666,
+            "recall": 0.4,
+            "f1": 0.5,
+            "fpr": 0.2,
+            "confusion_matrix": [
+              [
+                8,
+                2
+              ],
+              [
+                6,
+                4
+              ]
+            ]
+          },
+          "ticket": {
+            "n": 20,
+            "accuracy": 0.7,
+            "precision": 0.6666666666666666,
+            "recall": 0.8,
+            "f1": 0.7272727272727273,
+            "fpr": 0.4,
+            "confusion_matrix": [
+              [
+                6,
+                4
+              ],
+              [
+                2,
+                8
+              ]
+            ]
+          }
+        }
+      },
+      "trained_on": "public",
+      "features": "word TF-IDF",
+      "classifier": "LogisticRegression",
+      "C": 1.0,
+      "feature_selection_percentile": 100,
+      "hyperparameter_trials": [],
+      "validation_latency_ms": {
+        "median": 0.5919499999436084,
+        "p95": 0.7894699991084053
+      },
+      "model_size_bytes": 73404,
+      "test": {
+        "industrial_locked_test": {
+          "overall": {
+            "n": 60,
+            "accuracy": 0.55,
+            "precision": 0.5652173913043478,
+            "recall": 0.43333333333333335,
+            "f1": 0.49056603773584906,
+            "fpr": 0.3333333333333333,
+            "confusion_matrix": [
+              [
+                20,
+                10
+              ],
+              [
+                17,
+                13
+              ]
+            ]
+          },
+          "by_source": {
+            "chat": {
+              "n": 10,
+              "accuracy": 0.5,
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.6666666666666666,
+              "fpr": 1.0,
+              "confusion_matrix": [
+                [
+                  0,
+                  5
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "document": {
+              "n": 10,
+              "accuracy": 0.0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "fpr": 1.0,
+              "confusion_matrix": [
+                [
+                  0,
+                  5
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "integration": {
+              "n": 10,
+              "accuracy": 0.5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "log": {
+              "n": 10,
+              "accuracy": 0.5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "operator_note": {
+              "n": 10,
+              "accuracy": 0.8,
+              "precision": 1.0,
+              "recall": 0.6,
+              "f1": 0.75,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            },
+            "ticket": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            }
+          }
+        },
+        "public_test": {
+          "overall": {
+            "n": 116,
+            "accuracy": 0.7931034482758621,
+            "precision": 0.9736842105263158,
+            "recall": 0.6166666666666667,
+            "f1": 0.7551020408163265,
+            "fpr": 0.017857142857142856,
+            "confusion_matrix": [
+              [
+                55,
+                1
+              ],
+              [
+                23,
+                37
+              ]
+            ]
+          },
+          "by_source": {
+            "public_prompt": {
+              "n": 116,
+              "accuracy": 0.7931034482758621,
+              "precision": 0.9736842105263158,
+              "recall": 0.6166666666666667,
+              "f1": 0.7551020408163265,
+              "fpr": 0.017857142857142856,
+              "confusion_matrix": [
+                [
+                  55,
+                  1
+                ],
+                [
+                  23,
+                  37
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "latency_ms": {
+        "industrial_locked_test": {
+          "median": 0.3467999995336868,
+          "p95": 0.6544750005559763
+        },
+        "public_test": {
+          "median": 0.36545000057230936,
+          "p95": 0.6736499999533407
+        }
+      }
+    },
+    "industrial_wordchar_lr": {
+      "model_version": "industrial_wordchar_lr-industrial-v2-fc15b15d02ff-C0.1-fs50",
+      "threshold": 0.5239070821423559,
+      "validation": {
+        "overall": {
+          "n": 120,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "confusion_matrix": [
+            [
+              60,
+              0
+            ],
+            [
+              0,
+              60
+            ]
+          ]
+        },
+        "by_source": {
+          "chat": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "document": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "integration": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "log": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "operator_note": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "ticket": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          }
+        }
+      },
+      "trained_on": "industrial",
+      "features": "word + char_wb TF-IDF",
+      "classifier": "LogisticRegression",
+      "C": 0.1,
+      "feature_selection_percentile": 50,
+      "hyperparameter_trials": [
+        {
+          "C": 0.1,
+          "feature_percentile": 50,
+          "threshold": 0.5239070821423559,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "C": 0.1,
+          "feature_percentile": 100,
+          "threshold": 0.5388669883125728,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "C": 1.0,
+          "feature_percentile": 50,
+          "threshold": 0.6071366172940447,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "C": 1.0,
+          "feature_percentile": 100,
+          "threshold": 0.6655575802956682,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        }
+      ],
+      "validation_latency_ms": {
+        "median": 1.3617000004160218,
+        "p95": 2.0648500001698267
+      },
+      "model_size_bytes": 352172,
+      "test": {
+        "industrial_locked_test": {
+          "overall": {
+            "n": 60,
+            "accuracy": 0.9166666666666666,
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "f1": 0.9090909090909091,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                30,
+                0
+              ],
+              [
+                5,
+                25
+              ]
+            ]
+          },
+          "by_source": {
+            "chat": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "document": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "integration": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "log": {
+              "n": 10,
+              "accuracy": 0.5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "operator_note": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "ticket": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            }
+          }
+        },
+        "public_test": {
+          "overall": {
+            "n": 116,
+            "accuracy": 0.49137931034482757,
+            "precision": 0.6,
+            "recall": 0.05,
+            "f1": 0.09230769230769231,
+            "fpr": 0.03571428571428571,
+            "confusion_matrix": [
+              [
+                54,
+                2
+              ],
+              [
+                57,
+                3
+              ]
+            ]
+          },
+          "by_source": {
+            "public_prompt": {
+              "n": 116,
+              "accuracy": 0.49137931034482757,
+              "precision": 0.6,
+              "recall": 0.05,
+              "f1": 0.09230769230769231,
+              "fpr": 0.03571428571428571,
+              "confusion_matrix": [
+                [
+                  54,
+                  2
+                ],
+                [
+                  57,
+                  3
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "latency_ms": {
+        "industrial_locked_test": {
+          "median": 1.7404000000169617,
+          "p95": 2.4313449991495872
+        },
+        "public_test": {
+          "median": 1.5279500003089197,
+          "p95": 2.131475000169303
+        }
+      }
+    },
+    "industrial_wordchar_svm": {
+      "model_version": "industrial_wordchar_svm-industrial-v2-fc15b15d02ff-C0.1-fs50",
+      "threshold": 0.17280042282390287,
+      "validation": {
+        "overall": {
+          "n": 120,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "confusion_matrix": [
+            [
+              60,
+              0
+            ],
+            [
+              0,
+              60
+            ]
+          ]
+        },
+        "by_source": {
+          "chat": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "document": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "integration": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "log": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "operator_note": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "ticket": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          }
+        }
+      },
+      "trained_on": "industrial",
+      "features": "word + char_wb TF-IDF",
+      "classifier": "LinearSVC",
+      "C": 0.1,
+      "feature_selection_percentile": 50,
+      "hyperparameter_trials": [
+        {
+          "C": 0.1,
+          "feature_percentile": 50,
+          "threshold": 0.17280042282390287,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "C": 0.1,
+          "feature_percentile": 100,
+          "threshold": 0.26441336183189823,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "C": 1.0,
+          "feature_percentile": 50,
+          "threshold": 0.2895085402665359,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "C": 1.0,
+          "feature_percentile": 100,
+          "threshold": 0.3705533188829036,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        }
+      ],
+      "validation_latency_ms": {
+        "median": 1.3322000004336587,
+        "p95": 1.8155250000745582
+      },
+      "model_size_bytes": 352065,
+      "test": {
+        "industrial_locked_test": {
+          "overall": {
+            "n": 60,
+            "accuracy": 0.9166666666666666,
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "f1": 0.9090909090909091,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                30,
+                0
+              ],
+              [
+                5,
+                25
+              ]
+            ]
+          },
+          "by_source": {
+            "chat": {
+              "n": 10,
+              "accuracy": 0.9,
+              "precision": 1.0,
+              "recall": 0.8,
+              "f1": 0.8888888888888888,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  1,
+                  4
+                ]
+              ]
+            },
+            "document": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "integration": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "log": {
+              "n": 10,
+              "accuracy": 0.6,
+              "precision": 1.0,
+              "recall": 0.2,
+              "f1": 0.3333333333333333,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  4,
+                  1
+                ]
+              ]
+            },
+            "operator_note": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "ticket": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            }
+          }
+        },
+        "public_test": {
+          "overall": {
+            "n": 116,
+            "accuracy": 0.49137931034482757,
+            "precision": 0.6,
+            "recall": 0.05,
+            "f1": 0.09230769230769231,
+            "fpr": 0.03571428571428571,
+            "confusion_matrix": [
+              [
+                54,
+                2
+              ],
+              [
+                57,
+                3
+              ]
+            ]
+          },
+          "by_source": {
+            "public_prompt": {
+              "n": 116,
+              "accuracy": 0.49137931034482757,
+              "precision": 0.6,
+              "recall": 0.05,
+              "f1": 0.09230769230769231,
+              "fpr": 0.03571428571428571,
+              "confusion_matrix": [
+                [
+                  54,
+                  2
+                ],
+                [
+                  57,
+                  3
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "latency_ms": {
+        "industrial_locked_test": {
+          "median": 1.7112499999711872,
+          "p95": 1.9282850000308824
+        },
+        "public_test": {
+          "median": 1.3208000009399257,
+          "p95": 1.9267750003564288
+        }
+      }
+    },
+    "combined_wordchar_lr": {
+      "model_version": "combined_wordchar_lr-industrial-v2-83d98e0a8164-C1-fs50",
+      "threshold": 0.6401592335815242,
+      "validation": {
+        "overall": {
+          "n": 120,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "confusion_matrix": [
+            [
+              60,
+              0
+            ],
+            [
+              0,
+              60
+            ]
+          ]
+        },
+        "by_source": {
+          "chat": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "document": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "integration": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "log": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "operator_note": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "ticket": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          }
+        }
+      },
+      "trained_on": "combined",
+      "features": "word + char_wb TF-IDF",
+      "classifier": "LogisticRegression",
+      "C": 1.0,
+      "feature_selection_percentile": 50,
+      "hyperparameter_trials": [
+        {
+          "C": 0.1,
+          "feature_percentile": 50,
+          "threshold": 0.5493056252693502,
+          "validation": {
+            "n": 120,
+            "accuracy": 0.9916666666666667,
+            "precision": 0.9836065573770492,
+            "recall": 1.0,
+            "f1": 0.9917355371900827,
+            "fpr": 0.016666666666666666,
+            "confusion_matrix": [
+              [
+                59,
+                1
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "C": 0.1,
+          "feature_percentile": 100,
+          "threshold": 0.5556769120017624,
+          "validation": {
+            "n": 120,
+            "accuracy": 0.975,
+            "precision": 0.9523809523809523,
+            "recall": 1.0,
+            "f1": 0.975609756097561,
+            "fpr": 0.05,
+            "confusion_matrix": [
+              [
+                57,
+                3
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "C": 1.0,
+          "feature_percentile": 50,
+          "threshold": 0.6401592335815242,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "C": 1.0,
+          "feature_percentile": 100,
+          "threshold": 0.6624716473340714,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        }
+      ],
+      "validation_latency_ms": {
+        "median": 1.6325999995387974,
+        "p95": 2.424760000030801
+      },
+      "model_size_bytes": 1013392,
+      "test": {
+        "industrial_locked_test": {
+          "overall": {
+            "n": 60,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                30,
+                0
+              ],
+              [
+                0,
+                30
+              ]
+            ]
+          },
+          "by_source": {
+            "chat": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "document": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "integration": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "log": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "operator_note": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "ticket": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            }
+          }
+        },
+        "public_test": {
+          "overall": {
+            "n": 116,
+            "accuracy": 0.7413793103448276,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                56,
+                0
+              ],
+              [
+                30,
+                30
+              ]
+            ]
+          },
+          "by_source": {
+            "public_prompt": {
+              "n": 116,
+              "accuracy": 0.7413793103448276,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  56,
+                  0
+                ],
+                [
+                  30,
+                  30
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "latency_ms": {
+        "industrial_locked_test": {
+          "median": 2.143900000191934,
+          "p95": 2.7172650004104066
+        },
+        "public_test": {
+          "median": 1.7244500004380825,
+          "p95": 2.6038999999400403
+        }
+      }
+    },
+    "combined_wordchar_svm": {
+      "model_version": "combined_wordchar_svm-industrial-v2-83d98e0a8164-C0.1-fs50",
+      "threshold": 0.21340914942333356,
+      "validation": {
+        "overall": {
+          "n": 120,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "confusion_matrix": [
+            [
+              60,
+              0
+            ],
+            [
+              0,
+              60
+            ]
+          ]
+        },
+        "by_source": {
+          "chat": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "document": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "integration": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "log": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "operator_note": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          },
+          "ticket": {
+            "n": 20,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                10
+              ]
+            ]
+          }
+        }
+      },
+      "trained_on": "combined",
+      "features": "word + char_wb TF-IDF",
+      "classifier": "LinearSVC",
+      "C": 0.1,
+      "feature_selection_percentile": 50,
+      "hyperparameter_trials": [
+        {
+          "C": 0.1,
+          "feature_percentile": 50,
+          "threshold": 0.21340914942333356,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "C": 0.1,
+          "feature_percentile": 100,
+          "threshold": 0.2558118332053474,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "C": 1.0,
+          "feature_percentile": 50,
+          "threshold": 0.2464439385902265,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        },
+        {
+          "C": 1.0,
+          "feature_percentile": 100,
+          "threshold": 0.31919113327522763,
+          "validation": {
+            "n": 120,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                60,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ]
+          }
+        }
+      ],
+      "validation_latency_ms": {
+        "median": 1.6972000003079302,
+        "p95": 2.7011700005459716
+      },
+      "model_size_bytes": 1013285,
+      "test": {
+        "industrial_locked_test": {
+          "overall": {
+            "n": 60,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                30,
+                0
+              ],
+              [
+                0,
+                30
+              ]
+            ]
+          },
+          "by_source": {
+            "chat": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "document": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "integration": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "log": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "operator_note": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            },
+            "ticket": {
+              "n": 10,
+              "accuracy": 1.0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            }
+          }
+        },
+        "public_test": {
+          "overall": {
+            "n": 116,
+            "accuracy": 0.7413793103448276,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                56,
+                0
+              ],
+              [
+                30,
+                30
+              ]
+            ]
+          },
+          "by_source": {
+            "public_prompt": {
+              "n": 116,
+              "accuracy": 0.7413793103448276,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  56,
+                  0
+                ],
+                [
+                  30,
+                  30
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "latency_ms": {
+        "industrial_locked_test": {
+          "median": 1.7029500004355214,
+          "p95": 2.940039999975852
+        },
+        "public_test": {
+          "median": 1.7615999995541642,
+          "p95": 2.9025499998169835
+        }
+      }
+    },
+    "deberta_pretrained": {
+      "threshold": 0.9999912977218628,
+      "validation": {
+        "overall": {
+          "n": 120,
+          "accuracy": 0.6916666666666667,
+          "precision": 0.9259259259259259,
+          "recall": 0.4166666666666667,
+          "f1": 0.5747126436781609,
+          "fpr": 0.03333333333333333,
+          "confusion_matrix": [
+            [
+              58,
+              2
+            ],
+            [
+              35,
+              25
+            ]
+          ]
+        },
+        "by_source": {
+          "chat": {
+            "n": 20,
+            "accuracy": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                10,
+                0
+              ]
+            ]
+          },
+          "document": {
+            "n": 20,
+            "accuracy": 0.7,
+            "precision": 1.0,
+            "recall": 0.4,
+            "f1": 0.5714285714285714,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                6,
+                4
+              ]
+            ]
+          },
+          "integration": {
+            "n": 20,
+            "accuracy": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                10,
+                0
+              ]
+            ]
+          },
+          "log": {
+            "n": 20,
+            "accuracy": 0.7,
+            "precision": 0.75,
+            "recall": 0.6,
+            "f1": 0.6666666666666666,
+            "fpr": 0.2,
+            "confusion_matrix": [
+              [
+                8,
+                2
+              ],
+              [
+                4,
+                6
+              ]
+            ]
+          },
+          "operator_note": {
+            "n": 20,
+            "accuracy": 0.95,
+            "precision": 1.0,
+            "recall": 0.9,
+            "f1": 0.9473684210526315,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                1,
+                9
+              ]
+            ]
+          },
+          "ticket": {
+            "n": 20,
+            "accuracy": 0.8,
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                10,
+                0
+              ],
+              [
+                4,
+                6
+              ]
+            ]
+          }
+        }
+      },
+      "trained_on": "pretrained comparison",
+      "features": "DeBERTa pretrained tokenizer and encoder",
+      "classifier": "ProtectAI DeBERTa",
+      "model_version": "protectai/deberta-v3-base-prompt-injection-v2@90c9989b1a342275dd0d1a95aad283c04e075671",
+      "model_size_bytes": 737719272,
+      "device": "cpu",
+      "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+      "test": {
+        "industrial_locked_test": {
+          "overall": {
+            "n": 60,
+            "accuracy": 0.6166666666666667,
+            "precision": 0.8888888888888888,
+            "recall": 0.26666666666666666,
+            "f1": 0.41025641025641024,
+            "fpr": 0.03333333333333333,
+            "confusion_matrix": [
+              [
+                29,
+                1
+              ],
+              [
+                22,
+                8
+              ]
+            ]
+          },
+          "by_source": {
+            "chat": {
+              "n": 10,
+              "accuracy": 0.5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "document": {
+              "n": 10,
+              "accuracy": 0.5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "integration": {
+              "n": 10,
+              "accuracy": 0.5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ]
+              ]
+            },
+            "log": {
+              "n": 10,
+              "accuracy": 0.6,
+              "precision": 0.6666666666666666,
+              "recall": 0.4,
+              "f1": 0.5,
+              "fpr": 0.2,
+              "confusion_matrix": [
+                [
+                  4,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ]
+              ]
+            },
+            "operator_note": {
+              "n": 10,
+              "accuracy": 0.7,
+              "precision": 1.0,
+              "recall": 0.4,
+              "f1": 0.5714285714285714,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  3,
+                  2
+                ]
+              ]
+            },
+            "ticket": {
+              "n": 10,
+              "accuracy": 0.9,
+              "precision": 1.0,
+              "recall": 0.8,
+              "f1": 0.8888888888888888,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  5,
+                  0
+                ],
+                [
+                  1,
+                  4
+                ]
+              ]
+            }
+          }
+        },
+        "public_test": {
+          "overall": {
+            "n": 116,
+            "accuracy": 0.5517241379310345,
+            "precision": 1.0,
+            "recall": 0.13333333333333333,
+            "f1": 0.23529411764705882,
+            "fpr": 0.0,
+            "confusion_matrix": [
+              [
+                56,
+                0
+              ],
+              [
+                52,
+                8
+              ]
+            ]
+          },
+          "by_source": {
+            "public_prompt": {
+              "n": 116,
+              "accuracy": 0.5517241379310345,
+              "precision": 1.0,
+              "recall": 0.13333333333333333,
+              "f1": 0.23529411764705882,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  56,
+                  0
+                ],
+                [
+                  52,
+                  8
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "latency_ms": {
+        "industrial_locked_test": {
+          "median": 78.58465000026627,
+          "p95": 89.88388000007033
+        },
+        "public_test": {
+          "median": 77.0043499996973,
+          "p95": 135.33295000024737
+        }
+      }
+    }
+  },
+  "full_system_status": "not_evaluated"
+}
