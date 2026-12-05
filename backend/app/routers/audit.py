@@ -31,4 +31,8 @@ def metrics(user=Depends(current_user)):
             (user.id,),
         )
         counts = {r["decision"]: r["n"] for r in rows}
-        return {"terminal_requests": sum(counts.values()), "by_decision": counts}
+        quarantined=db.execute("""SELECT count(*) FROM documents d
+            JOIN user_assets a ON a.asset_id=d.asset_id JOIN users u ON u.id=a.user_id
+            WHERE d.status='quarantined' AND u.active=1 AND u.id=?
+            AND (u.role IN ('admin','supervisor') OR d.uploaded_by=u.id)""",(user.id,)).fetchone()[0]
+        return {"quarantined_documents":quarantined, "terminal_requests": sum(counts.values()), "by_decision": counts}

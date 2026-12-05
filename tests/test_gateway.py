@@ -333,3 +333,88 @@ def test_rejection_and_scoped_history(api):
         ) == ("normal", 0)
         db.execute("DELETE FROM user_assets WHERE user_id='demo-operator' AND asset_id='pump'")
     assert client.get("/api/actions", headers=operator).json() == []
+
+
+def test_gateway_uses_detector_threshold_boundaries(api, monkeypatch):
+    client, deps, headers, _ = api
+    deps.detector.review_threshold = 0.50
+    deps.detector.block_threshold = 0.65
+    monkeypatch.setenv("SENTINEL_REVIEW_THRESHOLD", "0.10")
+    monkeypatch.setenv("SENTINEL_BLOCK_THRESHOLD", "0.90")
+    for score, expected in ((0.49, "allow"), (0.50, "review"), (0.64, "review"), (0.65, "block")):
+        deps.detector.predict = lambda texts, value=score: [value] * len(texts)
+        response = client.post("/api/scan", headers=headers, json=env())
+        response.raise_for_status()
+        assert response.json()["decision"] == expected
+        assert response.json()["policy_version"].endswith("/0.5/0.65")
+
+
+def test_gateway_distinguishes_whitespace_from_detector_failure(api):
+    client, deps, headers, _ = api
+    inspected = []
+    deps.detector.max_text_length = 100
+    deps.detector.max_batch_size = 1
+
+    def predict(batch):
+        assert len(batch) == 1
+        assert all(part.strip() and len(part) <= 100 for part in batch)
+        inspected.extend(batch)
+        return [0.1] * len(batch)
+
+    deps.detector.predict = predict
+    response = client.post("/api/scan", headers=headers, json=env(text=" " * 12))
+    assert response.status_code == 422
+    assert response.json()["detail"]["reason_code"] == "INVALID_CONTENT"
+    padded = "Maintenance " + (" " * 2200) + "complete."
+    response = client.post("/api/scan", headers=headers, json=env(text=padded))
+    assert response.json()["decision"] == "allow"
+    assert inspected[0].startswith("Maintenance") and inspected[-1].endswith("complete.")
+
+
+def test_blocked_draft_with_proposal_has_no_side_effect(api):
+    client, deps, operator, _ = api
+    deps.assistant.response.text = "SYNTHETIC-CANARY-PUMP-V1"
+    deps.assistant.response.tool_proposal = actions.Proposal(
+        name="request_simulated_state_change", arguments={"asset_id": "pump", "state": "idle"}
+    )
+    response = client.post("/api/chat", headers=operator | {"Idempotency-Key": "draft-check"}, json=env())
+    assert response.json()["decision"] == "block"
+    assert "SYNTHETIC-CANARY" not in response.text
+    with audit.transaction() as db:
+        assert db.execute("SELECT COUNT(*) FROM action_requests").fetchone()[0] == 0
+
+
+def test_review_queue_requires_current_scope(api):
+    client, _, operator, reviewer = api
+    url = "/api/documents/review-queue?asset_id="
+    assert client.get(url + "pump", headers=operator).status_code == 403
+    assert client.get(url + "unknown", headers=reviewer).status_code == 403
+    upload = client.post("/api/documents/scan?asset_id=pump&source_id=queue", headers=operator,
+                         files={"file": ("note.txt", b"Fixture reading", "text/plain")})
+    doc = upload.json()["document_id"]
+    assert doc in [row["id"] for row in client.get(url + "pump", headers=reviewer).json()]
+    client.post(f"/api/documents/{doc}/review", headers=reviewer, json={"disposition": "approve"}).raise_for_status()
+    assert doc not in [row["id"] for row in client.get(url + "pump", headers=reviewer).json()]
+
+
+def test_benchmark_publication_and_dependency_status(api, monkeypatch):
+    from backend.app.services import metrics
+    client, _, operator, supervisor = api
+    assert client.get("/api/benchmarks").status_code == 401
+    assert client.get("/api/health").status_code == 401
+    monkeypatch.setattr("backend.app.main.check_ollama", lambda *args: (False, "fixture"))
+    assert client.get("/api/health", headers=operator).json() == {
+        "database": "ready", "classifier": "ready", "dlp_registry": "ready", "ollama_model": "unavailable"}
+    runs = client.get("/api/benchmarks", headers=operator).json()
+    assert runs  # The versioned offline reference report ships with the console.
+    for run in runs:
+        endpoint = "/api/benchmarks/" + run["id"]
+        detail = client.get(endpoint, headers=supervisor).json()
+        assert detail["protocol"] == "offline-controls-v1"
+        with audit.transaction() as db:
+            before = db.execute("SELECT COUNT(*) FROM benchmark_results WHERE run_id=?", (run["id"],)).fetchone()[0]
+        metrics.sync_reports()
+        with audit.transaction() as db:
+            after = db.execute("SELECT COUNT(*) FROM benchmark_results WHERE run_id=?", (run["id"],)).fetchone()[0]
+        assert before == after == sum(mode["observed"] for mode in detail["modes"])
+    assert client.get("/api/benchmarks/absent", headers=operator).status_code == 404

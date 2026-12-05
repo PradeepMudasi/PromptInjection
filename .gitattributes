@@ -1,0 +1,6 @@
+# Preserve the byte formats used by the frozen model manifests.
+data/industrial_v2/*.csv text eol=lf
+data/manifests/industrial_v2.json text eol=crlf
+data/manifests/public_v1.json text eol=crlf
+
+data/synthetic/audit_holdout_v1.csv text eol=lf

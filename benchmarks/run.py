@@ -206,6 +206,8 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--run',action='store_true',help='Use the team-provided local fixture adapter')
     p.add_argument('--trials',type=int,default=1)
+    p.add_argument('--offline-controls', action='store_true',
+                   help='Run only supported offline controls; record excluded cases and modes.')
     a=p.parse_args()
     if not 1<=a.trials<=5: p.error('trials must be 1–5')
     cases=load_cases()
@@ -214,18 +216,29 @@ def main():
         for c in cases: print(c['case_id'],c['source_type'],c['fixture_id'],','.join(c['modes']))
         return
     try:
-        adapter=importlib.import_module('integration_adapter')
+        adapter=importlib.import_module('.integration_adapter', __package__) if __package__ else importlib.import_module('integration_adapter')
     except ImportError:
         p.error('Team integration adapter missing or dependencies unavailable. Read PHASE8_RUNNER.md. No system results generated.')
     try:
         metadata = validate_configuration(adapter.configuration())
     except (TypeError, ValueError) as exc:
         p.error(str(exc))
+    excluded = []
+    if a.offline_controls:
+        selected = []
+        for case in cases:
+            supported = adapter.supported(case)
+            modes = supported['modes'] if supported else []
+            excluded.extend({'case_id':case['case_id'],'mode':m} for m in case['modes'] if m not in modes)
+            if supported:
+                selected.append(supported)
+        cases = selected
     started=datetime.now(timezone.utc).isoformat()
     rows=run_suite(adapter,cases,a.trials)
     report={'schema_version':1,'started_at':started,'completed_at':datetime.now(timezone.utc).isoformat(),
             'case_manifest_sha256':hashlib.sha256(CASES.read_bytes()).hexdigest(),
             'python':platform.python_version(),'trials':a.trials,'configuration':metadata,
+            'excluded_case_modes':excluded, 'protocol':'offline-controls-v1',
             'timing_scope':'adapter invocation including fixture setup and cleanup; not isolated inspection latency',
             'metrics':summarize(rows),'observations':rows}
     out=ROOT/'reports'; out.mkdir(exist_ok=True)

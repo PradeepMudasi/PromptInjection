@@ -46,6 +46,19 @@ def list_records(asset_id: str | None = None, user: Principal = Depends(current_
     return records(user, asset_id=asset_id)
 
 
+@router.get("/review-queue")
+def review_queue(asset_id: str, user: Principal = Depends(current_user)):
+    if user.role not in {"supervisor", "admin"} or not user.in_scope(asset_id):
+        raise HTTPException(403, "Review unavailable")
+    with database() as db:
+        return [dict(row) for row in db.execute("""
+            SELECT d.id,d.status,d.created_at FROM documents d
+            JOIN user_assets a ON d.asset_id=a.asset_id JOIN users u ON u.id=a.user_id
+            WHERE u.id=? AND u.active=1 AND u.role IN ('supervisor','admin') AND d.asset_id=?
+            AND d.sensitivity IN ('INTERNAL','RESTRICTED') AND d.status IN ('pending','quarantined')
+            ORDER BY d.created_at DESC,d.id DESC LIMIT 100""",(user.id,asset_id))]
+
+
 @router.get("/{document_id}")
 def read_record(document_id: str, user: Principal = Depends(current_user)):
     chunks = records(user, document_id=document_id)

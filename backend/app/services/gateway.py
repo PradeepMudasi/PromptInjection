@@ -69,7 +69,7 @@ class Providers:
 
 def configure(app):
     providers = Providers()
-    factory = os.getenv("SENTINEL_PROVIDER_FACTORY")
+    factory = os.getenv("SENTINEL_PROVIDER_FACTORY", "backend.app.services.providers:build_providers")
     logger = logging.getLogger("uvicorn.error")
     if factory:
         try:
@@ -80,19 +80,26 @@ def configure(app):
             providers = configured
         except Exception:
             logger.error("Gateway provider initialization failed; protected providers unavailable")
+    bands(providers.detector)
     app.state.providers = providers
     logger.info(
         "Gateway providers %s",
         {k: type(v).__name__ if v is not None else "unavailable" for k, v in vars(providers).items()},
     )
-    bands()
 
 
 def providers(request: Request):
     return request.app.state.providers
 
 
-def bands():
+def bands(detector):
+    if hasattr(detector, "review_threshold") or hasattr(detector, "block_threshold"):
+        review = detector.review_threshold
+        block = detector.block_threshold
+        if not 0 <= review <= block <= 1:
+            raise ValueError("Invalid model thresholds")
+        return review, block
+    # Compatibility for external detectors that only expose predict() and version.
     review = float(os.environ.get("SENTINEL_REVIEW_THRESHOLD", ".40"))
     block = float(os.environ.get("SENTINEL_BLOCK_THRESHOLD", ".80"))
     if not 0 <= review < block <= 1:
@@ -134,7 +141,7 @@ class Session:
         self.source = source
         self.started = monotonic()
         self.model = getattr(deps.detector, "version", None) or "unavailable"
-        self.thresholds = bands()
+        self.thresholds = bands(deps.detector)
         self.policy_version = f"{policy.version}/{self.thresholds[0]}/{self.thresholds[1]}"
         self.findings = []
         self.tokens = None
@@ -210,19 +217,32 @@ class Session:
         detector = self.deps.detector
         if detector is None or self.model == "unavailable":
             raise Stop("DETECTOR_UNAVAILABLE")
-        if not isinstance(text, str) or not 0 < len(text) <= 20000:
+        if not isinstance(text, str) or len(text) > 20000 or not text.strip():
             raise Stop("INVALID_CONTENT", 422, "block")
         review, block = self.thresholds
 
-        async def score(value):
-            pieces = [value[i : i + 1000] for i in range(0, len(value), 900)]
-            try:
-                values = await asyncio.wait_for(asyncio.to_thread(detector.predict, pieces), 10)
-                if len(values) != len(pieces) or not all(
-                    type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 1 for v in values
+        def predict_windows(value):
+            width = min(1000, getattr(detector, "max_text_length", 1000))
+            batch_size = getattr(detector, "max_batch_size", 100)
+            if width < 1 or batch_size < 1:
+                raise ValueError("Invalid detector limits")
+            stride = width - width // 10
+            windows = (value[i : i + width] for i in range(0, len(value), stride))
+            pieces = [window for window in windows if window.strip()]
+            highest = 0.0
+            for start in range(0, len(pieces), batch_size):
+                batch = pieces[start : start + batch_size]
+                scores = detector.predict(batch)
+                if len(scores) != len(batch) or not all(
+                    type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 1 for v in scores
                 ):
-                    raise ValueError
-                return max(values)
+                    raise ValueError("Invalid classifier scores")
+                highest = max(highest, max(scores))
+            return highest
+
+        async def score(value):
+            try:
+                return await asyncio.wait_for(asyncio.to_thread(predict_windows, value), 10)
             except Exception:
                 raise Stop("DETECTOR_UNAVAILABLE") from None
 
@@ -331,6 +351,11 @@ async def process_chat(user, envelope, deps, key=None):
                 raise Stop("INVALID_CITATION", 503)
             citations = response.citations
             if response.tool_proposal is not None:
+                draft = await s.stage("assistant_output_scan", response.text)
+                if draft.decision in {"block", "review"}:
+                    with audit.transaction() as db:
+                        recheck(db)
+                        return s.finish(db, draft)
                 proposed = response.tool_proposal
                 try:
                     proposal_text = json.dumps(proposed.model_dump(), ensure_ascii=False, allow_nan=False)

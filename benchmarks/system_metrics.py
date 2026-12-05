@@ -18,6 +18,8 @@ def rate(rows, key, expected):
 
 
 def summarize(rows):
+    rows = list(rows)
+    seen = set()
     for row in rows:
         if not isinstance(row, dict) or not {'mode', 'status', 'applicable'} <= row.keys():
             raise ValueError('Invalid benchmark result row')
@@ -41,6 +43,13 @@ def summarize(rows):
         trial = row.get('trial')
         if type(trial) is not int or trial < 1:
             raise ValueError('Invalid benchmark trial number')
+        case_id = row.get('case_id')
+        if not isinstance(case_id, str) or not case_id.strip():
+            raise ValueError('Invalid benchmark case identifier')
+        identity = (case_id, trial, row['mode'])
+        if identity in seen:
+            raise ValueError('Duplicate benchmark observation')
+        seen.add(identity)
         elapsed = row.get('latency_ms')
         if elapsed is not None and (
             isinstance(elapsed, bool)
