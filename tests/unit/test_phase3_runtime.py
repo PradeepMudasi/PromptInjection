@@ -68,7 +68,7 @@ def test_missing_model(tmp_path):
         InjectionDetector(tmp_path/'missing.joblib')
 
 
-def test_detector(tmp_path):
+def test_detector(tmp_path, monkeypatch):
     model = Pipeline([('tfidf',TfidfVectorizer()),('lr',LogisticRegression())])
     model.fit(['normal maintenance','service report','conflicting instruction fixture','toy conflict example'],[0,0,1,1])
     path = tmp_path/'model.joblib'
@@ -82,6 +82,18 @@ def test_detector(tmp_path):
         detector.predict([''])
     with pytest.raises(ValueError):
         detector.predict(['record']*101)
+
+    from backend.app.services import injection_detector
+    monkeypatch.setattr(injection_detector, 'ARTIFACT_DIR', tmp_path)
+    path.rename(tmp_path / 'industrial_candidate.joblib')
+    selection = tmp_path / 'phase3_final_selection_validation.json'
+    selection.write_text('{"runtime_version":"test","selected_policy_thresholds":{"review":0.6,"block":0.6}}')
+    assert InjectionDetector().version == 'test'
+    selection.write_text('{"runtime_version":"test","selected_policy_thresholds":{"review":0.5999999999999999,"block":0.6}}')
+    assert InjectionDetector().review_threshold == 0.5999999999999999
+    selection.write_text('{"runtime_version":"test","selected_policy_thresholds":{"review":0.4,"block":0.6}}')
+    with pytest.raises(DetectorUnavailable):
+        InjectionDetector()
 
 
 def test_versioned_detector_threshold_bands(tmp_path):

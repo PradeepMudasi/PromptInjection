@@ -120,6 +120,9 @@ class FoundationTests(unittest.TestCase):
         response = self.client.post("/api/auth/login", json={"password": password})
         self.assertEqual(response.status_code, 422)
         self.assertNotIn(password, response.text)
+        extra = self.client.post("/api/auth/login", json={"username":"operator", "password":password, password:False})
+        self.assertEqual(extra.status_code, 422)
+        self.assertNotIn(password, extra.text)
         with database() as db:
             db.execute("UPDATE users SET password_hash='unreadable' WHERE role='operator'")
             db.execute("INSERT INTO login_limits VALUES ('testclient', 4102444800, 9)")

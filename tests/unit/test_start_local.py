@@ -52,3 +52,28 @@ def test_check_ollama_handles_ready_missing_and_unreachable():
         "http://127.0.0.1:11434", "qwen3:4b", fetch_fn=fail_fetch
     )
     assert not ok_down and "unreachable" in msg_down
+
+
+def test_first_seed_requires_recoverable_password(tmp_path, monkeypatch):
+    db = tmp_path / "local.db"
+    monkeypatch.setenv("SENTINEL_DB", str(db))
+    monkeypatch.delenv("SENTINEL_OPERATOR_PASSWORD", raising=False)
+    start_local.configure_environment(tmp_path / ".env")
+    ok, message = start_local.ensure_seeded()
+    assert not ok and "SENTINEL_OPERATOR_PASSWORD" in message
+    assert not db.exists()
+
+
+def test_missing_registry_fails_existing_db_check(setup_demo, monkeypatch, tmp_path):
+    monkeypatch.setenv("SENTINEL_FIXTURE_DB", str(tmp_path / "absent.db"))
+    ok, message = start_local.ensure_seeded()
+    assert not ok and "SENTINEL_FIXTURE_DB" in message
+
+
+def test_ollama_listing_requires_valid_shape_and_matching_tag():
+    def ready(payload):
+        return start_local.check_ollama("http://localhost", "qwen3", fetch_fn=lambda *_: payload)[0]
+
+    assert ready({"models": [{"name": "qwen3:latest"}]})
+    for payload in ([], {"models": None}, {"models": [{"name": None}, {"name": "qwen3:4b"}]}):
+        assert not ready(payload)

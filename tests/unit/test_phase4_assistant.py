@@ -128,6 +128,7 @@ def test_assistant_filters_invalid_citations_and_unlisted_tools():
                         "citations": [
                             {"document_id": "doc_pump_int", "chunk_id": "chk_pump_int_1"},
                             {"document_id": "doc_secret", "chunk_id": "chk_fake"},
+                            {"document_id": [], "chunk_id": {}},
                         ],
                         "tool_proposal": {
                             "name": "drop_database",
@@ -261,3 +262,9 @@ def test_gateway_chat_end_to_end_with_phase4_providers(client):
     assert body["text"] == "The Cooling Pump inspection is complete."
     assert len(body["citations"]) == 1
 
+
+
+def test_only_complete_structured_messages_can_propose_tools():
+    from backend.app.services.assistant import _extract_json_object
+    assert _extract_json_object('A maintenance example {"text":"ready"} in a paragraph.') is None
+    assert _extract_json_object('{"text":"ready"}') == {"text": "ready"}

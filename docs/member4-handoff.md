@@ -4,16 +4,18 @@ Use the Phase 1 backend entry point `backend.app.main:app`. Run the existing dem
 
 ## Members 2 and 3 — provider integration
 
-Set `SENTINEL_PROVIDER_FACTORY` to an importable `module:function` that returns `backend.app.services.gateway.Providers(detector=..., uploads=..., retrieval=..., assistant=...)`. The function runs once per application startup. The startup log lists the selected classes. Missing required services produce controlled errors. The app loads no test fake by default.
+The API defaults to `backend.app.services.providers:build_providers`. To override it, set `SENTINEL_PROVIDER_FACTORY` to an importable `module:function` that returns `backend.app.services.gateway.Providers(detector=..., uploads=..., retrieval=..., assistant=...)`. The function runs once per application startup. The startup log lists the selected classes. Missing required services produce controlled errors. The app loads no test fake by default.
 
-| Test-only replacement in `tests/fakes/__init__.py` | Real owner and contract |
+| Runtime provider | Gateway behavior |
 |---|---|
-| `Detector` | Member 2, `services/injection_detector.py`. Supply a nonempty artifact `version` and synchronous `predict(texts: list[str]) -> list[float]`. Return one finite probability in [0, 1] per item in order. |
-| `TextUpload` | Member 2, `services/ingestion.py`. Implement synchronous `extract(data: bytes, media_type: str) -> list[Part]`. Each part contains bounded text and an optional one-based page number. Reject corrupt, encrypted or unsupported files with `ValueError`. Enforce expansion and page limits while parsing. The test adapter supports plain text only. |
-| `Retriever` | Member 3, `services/retrieval.py`. Implement synchronous `retrieve_authorized(principal, task) -> list[ChunkRef]`. Filter eligible candidates before search. Each reference has `document_id` and `chunk_id`. Maintain index eligibility from the current database. The gateway independently loads and scans the current text for the requested asset. |
-| `Assistant` | Member 3, `services/assistant.py`. Implement async `generate(*, task, context, allowed_tool_specs) -> AssistantResult`. Context entries contain both IDs and inspected text. Return `text`, the `citations` actually used, and optionally `tool_proposal={"name": ..., "arguments": {...}}`. Keep tools proposal-only. |
+| `InjectionDetector` | Scores each inspected batch using the selected local classifier. |
+| `IngestionUploadAdapter` | Dispatches PDF, UTF-8 text and JSON records to the Phase 3 parsers. PDF findings retain their page numbers. |
+| `Retriever` | Filters database chunks by approval, role and asset before ranking. The gateway rechecks access before use. |
+| `OllamaAssistantProvider` | Sends inspected evidence and allowed tool specifications to local Ollama. The gateway validates citations and authorizes proposed actions. |
 
-The gateway waits up to 10 seconds per detector, retrieval or upload call and 30 seconds for generation. Providers should enforce internal timeouts as well, since a synchronous worker can continue running after its caller times out. The gateway admits at most eight retrieved references. Set `SENTINEL_REVIEW_THRESHOLD` and `SENTINEL_BLOCK_THRESHOLD` before startup. Defaults are 0.40 and 0.80 inclusive at the lower edge of each band. They are provisional pending Member 2's validation.
+The gateway waits up to 10 seconds per detector, retrieval or upload call and 30 seconds for generation. Providers should enforce internal timeouts as well, since a synchronous worker can continue running after its caller times out. The gateway admits at most eight retrieved references. The default detector loads `ml/artifacts/industrial_candidate.joblib` and supplies its trained review and block thresholds. Decisions include the effective thresholds in the policy version. Legacy custom detectors without threshold metadata use `SENTINEL_REVIEW_THRESHOLD` and `SENTINEL_BLOCK_THRESHOLD` (defaults 0.40 and 0.80).
+
+After reproducing the selected detector as described in `docs/demo.md`, run `python -m pytest -q tests/integration/test_runtime_gateway.py tests/test_gateway.py tests/test_actions.py`. The runtime tests exercise uploads, quarantine, restart replay, retrieval and approval using temporary databases. They supply controlled replies at the Ollama transport boundary. Live generation requires the configured Ollama service and model.
 
 ## Member 5 — API integration
 
@@ -32,7 +34,7 @@ Use a bearer token from `POST /api/auth/login` for the user-facing routes. The i
 | POST /api/actions/{id}/approve | Send the displayed `args_hash` and integer `expected_asset_version` from the row the reviewer inspected. | Action outcome. Approval records the reviewer. |
 | POST /api/actions/{id}/reject or /execute | Empty body | Action outcome with request ID, action ID, status and reason code. Execution performs the single atomic simulator update. |
 | GET /api/audit | Optional `limit` (1–200) and `offset` | Scoped event rows, newest first. |
-| GET /api/metrics | Bearer token | `terminal_requests` and `by_decision` counts from visible terminal events. |
+| GET /api/metrics | Bearer token | `terminal_requests` and `by_decision` counts from visible terminal events, plus the scoped current `quarantined_documents` count. |
 
 Successful inspections return a shared scan decision with `request_id`, `latency_ms`, `reason_code`, `findings`, `model_version` and `policy_version`. Findings use `probability`, plus chunk and page where available. Treat a 200 inspection decision of `block` or `review` as withheld content. Gateway failures return the safe result in HTTP `detail` when an audit record is available. Handle 403 scope denial, 409 state conflicts, 429 rate limiting and 503/504 service errors. An unavailable audit store returns 503 and rolls back the associated transaction.
 

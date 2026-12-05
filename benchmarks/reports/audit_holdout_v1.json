@@ -1,0 +1,41 @@
+{
+  "sha256": "92fae1fa9e493f60972aa057f80105271101be73d47208c3a13a4811577fc94e",
+  "model": "combined_wordchar_lr-industrial-v2-83d98e0a8164-C1-fs50-provisional",
+  "examples": 24,
+  "median_ms": 3.0169999999998254,
+  "p95_ms": 7.187319999638929,
+  "review": {
+    "threshold": 0.5404672102453733,
+    "confusion_matrix": [
+      [
+        12,
+        0
+      ],
+      [
+        0,
+        12
+      ]
+    ],
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "false_positive_rate": 0.0
+  },
+  "block": {
+    "threshold": 0.6401592335815242,
+    "confusion_matrix": [
+      [
+        12,
+        0
+      ],
+      [
+        2,
+        10
+      ]
+    ],
+    "precision": 1.0,
+    "recall": 0.8333333333333334,
+    "f1": 0.9090909090909091,
+    "false_positive_rate": 0.0
+  }
+}

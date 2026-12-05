@@ -7,12 +7,9 @@ Run from the repository root:
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import secrets
-import sys
-import urllib.error
-import urllib.request
+import sqlite3
 from pathlib import Path
 from typing import Callable
 
@@ -20,7 +17,9 @@ from dotenv import load_dotenv
 
 from backend.app.db.connection import database
 from backend.app.services.injection_detector import DetectorUnavailable, InjectionDetector
-from scripts.seed_demo import seed
+from backend.app.services.dlp import registry
+from backend.app.services.readiness import check_ollama
+from scripts.seed_demo import SCOPES, seed
 
 
 def configure_environment(env_path: Path | None = None) -> dict[str, str]:
@@ -42,10 +41,6 @@ def configure_environment(env_path: Path | None = None) -> dict[str, str]:
 
     if not os.environ.get("SENTINEL_SIGNING_KEY"):
         os.environ["SENTINEL_SIGNING_KEY"] = secrets.token_hex(32)
-    for role in ("OPERATOR", "SUPERVISOR", "ADMIN"):
-        var = f"SENTINEL_{role}_PASSWORD"
-        if not os.environ.get(var):
-            os.environ[var] = secrets.token_hex(16)
 
     return {
         "db": os.environ["SENTINEL_DB"],
@@ -68,8 +63,16 @@ def ensure_seeded() -> tuple[bool, str]:
             if not has_users or conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
                 needs_seed = True
     if needs_seed:
+        for role in SCOPES:
+            name = f"SENTINEL_{role.upper()}_PASSWORD"
+            if not 12 <= len(os.getenv(name, "")) <= 1024:
+                return False, f"Set {name} to 12 to 1024 characters before the first seed."
         seed()
         return True, f"Seeded local database at {db_path}"
+    try:
+        registry()
+    except (sqlite3.Error, ValueError):
+        return False, "DLP fixture registry unavailable. Check SENTINEL_FIXTURE_DB."
     return True, f"Database ready at {db_path}"
 
 
@@ -81,45 +84,20 @@ def check_detector() -> tuple[bool, str]:
     except DetectorUnavailable:
         return (
             False,
-            "Detector artifact missing (ml/artifacts/industrial_candidate.joblib). "
+            "Selected detector unavailable or incompatible (ml/artifacts/industrial_candidate.joblib). "
             "Generate it with Phase 3 scripts before running protected mode.",
         )
-
-
-def check_ollama(
-    base_url: str,
-    model: str,
-    *,
-    fetch_fn: Callable[[str, float], dict] | None = None,
-) -> tuple[bool, str]:
-    """Verify local Ollama is reachable and the configured model is installed."""
-    url = f"{base_url.rstrip('/')}/api/tags"
-
-    def _default_fetch(target: str, timeout: float) -> dict:
-        with urllib.request.urlopen(target, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-
-    getter = fetch_fn or _default_fetch
-    try:
-        payload = getter(url, 5.0)
-    except (OSError, urllib.error.URLError, json.JSONDecodeError):
-        return False, f"Ollama unreachable at {base_url} (start with: ollama serve)"
-
-    models = [
-        item.get("name", "")
-        for item in payload.get("models", [])
-        if isinstance(item, dict)
-    ]
-    if model in models or any(m.split(":")[0] == model for m in models):
-        return True, f"Ollama ready ({model} at {base_url})"
-    return False, f"Ollama model '{model}' not found (pull with: ollama pull {model})"
 
 
 def run_checks(*, fetch_fn: Callable[[str, float], dict] | None = None) -> tuple[bool, list[str]]:
     """Run all local readiness checks and return (all_ok, status_lines)."""
     cfg = configure_environment()
+    try:
+        db_result = ensure_seeded()
+    except (sqlite3.Error, OSError, ValueError):
+        db_result = False, "Database setup failed. Check the protected and fixture database paths."
     results = [
-        ensure_seeded(),
+        db_result,
         check_detector(),
         check_ollama(cfg["ollama_url"], cfg["ollama_model"], fetch_fn=fetch_fn),
     ]

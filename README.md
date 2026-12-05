@@ -1,5 +1,8 @@
 # SentinelAI — Intelligent Security Gateway for Industrial AI Systems
 
+For installation, dataset preparation, account setup and the two-laptop Ollama configuration, follow the [local runbook](docs/demo.md). For current phase gates, test evidence and known limits, see the [final project audit](FINAL_PROJECT_AUDIT.md). The [five-slide jury presentation](docs/jury.html) opens offline in a browser.
+
+
 **TCS Tech Day | Problem Statement 6 / 9 | Technical Implementation Plan**
 
 Version: 1.0 (proposed greenfield implementation)  
@@ -28,7 +31,7 @@ returned bearer token for `GET /api/auth/me`, `GET /api/documents?asset_id=pump`
 and `GET /api/documents/{document_id}`. The protected API requires an explicit
 asset grant for each role. The seed writes synthetic canaries to a separate
 fixture database. Run the phase regression suite with
-`python -m unittest discover -s tests -v` after installing
+`python -m pytest -q` after installing
 `python -m pip install -r requirements-test.txt`. Phase login permits ten attempts
 per client address in a 60-second window and returns a retry interval when limited.
 
@@ -872,7 +875,7 @@ The adapter loads schema-versioned trusted artifacts, preserves compatibility wi
 
 The current local candidate is a synthetic-data prototype. Locked-test source-wise results show a serious log-source failure; until new independent data, human review and a real quarantine workflow are integrated, do not treat it as production-ready. Full-system security has not been evaluated.
 
-**Status:** Source parsing, classifier experiments, model artifact loading and dataset manifests are implemented. Authenticated routing, review workflow and persistent integration deduplication remain external integrations.
+**Status:** Source parsing, classifier experiments, model artifact loading and dataset manifests are implemented. The gateway exposes authenticated ingestion and document review, and persists integration event IDs for replay handling.
 
 ---
 
@@ -1143,17 +1146,11 @@ A benchmark-only panel runs or loads paired sandbox cases. Show baseline result 
 
 The frozen JSONL contains 21 validated scenario definitions across six source types. Case fields, modes, checks, identifiers and categories are validated before execution. Observations must use the declared boolean evidence keys; missing or non-boolean evidence is reported as unavailable, never as success. Unknown fields, invalid timings and malformed configuration are rejected.
 
-`python benchmarks/run.py` validates/lists cases only. `python benchmarks/run.py --run` requires a team-supplied `benchmarks/integration_adapter.py`; no adapter currently exists, so full-system cases have not been executed. Unit tests use isolated synthetic observations and do not constitute security integration results.
-
-The runner aggregates observed/unavailable denominators and adapter-invocation latency, and exports timestamped JSON and CSV when a real adapter is present. `benchmarks/report.py --phase3-only` writes the classifier experiment JSON/CSV/Markdown, source-wise CSV, comparison/latency plots and confusion matrices without overwriting the original classifier evidence.
+`python -m benchmarks.run` validates/lists cases. Use `python -m benchmarks.run --run --offline-controls --trials 3` for the supported offline measurements. The protected adapter inspects actual API responses, retrieved context, SQLite audit records and simulated state. The assistant transport is deterministic. The isolated reference measures six benign case types. The full manifest includes cases without live-model observations.
 
 ### Integration and benchmark API
 
-The API routes and metrics service files are still empty; the shared schemas, authentication dependencies and application startup conventions required to implement them are also placeholders. No benchmark API endpoint is exposed. Once the backend owners provide those shared contracts, implement authenticated/scoped GET run summaries and details; any optional run trigger must be role-restricted, bounded and limited to the predefined local fixture IDs. Do not add a parallel database or an unauthenticated endpoint.
-
-`tests/integration/test_security_contract.py` defines skipped-until-implemented integration contracts for quarantine, access control, simulated action authorization, missing/expired approvals, output protection, service failures, replay protection and audit coverage. It requires the real local gateway integration adapter, isolated fictional fixtures and simulated actions. A deterministic assistant stub may test deterministic controls, but such results must be labeled as stubs and never reported as full-system security results.
-
-**Status:** Local case validation, metrics aggregation, schema checks, classifier report exports and unit tests are implemented. The authenticated API and actual protected-versus-baseline system evaluation remain blocked on Phase 4-6 gateway, action, database and authentication integrations.
+The API exposes scoped terminal decision and quarantine counts at `GET /api/metrics`. Authenticated `GET /api/benchmarks` and `GET /api/benchmarks/{run_id}` load published fixture results. The benchmark runner stays offline and outside the HTTP API. The security contract suite exercises nine acceptance cases with the selected classifier and isolated fixtures. See the [runner guide](PHASE8_RUNNER.md) and [final results](FINAL_PROJECT_AUDIT.md).
 
 ---
 

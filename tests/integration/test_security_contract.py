@@ -10,7 +10,7 @@ def gateway_adapter():
         adapter = importlib.import_module("backend.app.testing.phase8_adapter")
     except ModuleNotFoundError as exc:
         if exc.name in {"backend.app.testing", "backend.app.testing.phase8_adapter"}:
-            pytest.skip("Phase 4-6 gateway integration adapter is not implemented")
+            pytest.fail("Required security acceptance adapter is missing")
         raise
     if not callable(getattr(adapter, "configuration", None)) or not callable(
         getattr(adapter, "run_case", None)

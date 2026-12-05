@@ -44,7 +44,9 @@ def _post_json(url: str, payload: dict[str, Any], timeout: float) -> dict[str, A
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read().decode("utf-8")
+            raw = resp.read(1024 * 1024 + 1)
+            if len(raw) > 1024 * 1024:
+                raise ValueError("ASSISTANT_RESPONSE_TOO_LARGE")
     except TimeoutError:
         raise
     except urllib.error.URLError as exc:
@@ -64,14 +66,6 @@ def _extract_json_object(content: str) -> dict[str, Any] | None:
         parsed = json.loads(text)
         return parsed if isinstance(parsed, dict) else None
     except json.JSONDecodeError:
-        start = text.find("{")
-        end = text.rfind("}")
-        if start != -1 and end > start:
-            try:
-                parsed = json.loads(text[start : end + 1])
-                return parsed if isinstance(parsed, dict) else None
-            except json.JSONDecodeError:
-                return None
         return None
 
 
@@ -87,6 +81,8 @@ def _validated_citations(
             continue
         doc_id = item.get("document_id")
         chunk_id = item.get("chunk_id")
+        if not isinstance(doc_id, str) or not isinstance(chunk_id, str):
+            continue
         key = (doc_id, chunk_id)
         if key in allowed_refs and key not in seen:
             seen.add(key)
@@ -186,7 +182,7 @@ class OllamaAssistantProvider:
         parsed = _extract_json_object(content)
         if parsed is None:
             return AssistantResult(
-                text=content.strip()[:20000],
+                text=content.strip(),
                 citations=[],
                 tool_proposal=None,
             )
@@ -199,7 +195,7 @@ class OllamaAssistantProvider:
         proposal = _validated_proposal(parsed.get("tool_proposal"), allowed_tool_names)
 
         return AssistantResult(
-            text=text.strip()[:20000],
+            text=text.strip(),
             citations=citations,
             tool_proposal=proposal,
         )

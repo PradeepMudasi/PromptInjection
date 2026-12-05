@@ -100,3 +100,10 @@ def test_configuration_contract_and_secret_rejection():
     unsafe = {**valid, 'generation_settings': {'api_key': 'fictional'}}
     with pytest.raises(ValueError, match='secret-like'):
         validate_configuration(unsafe)
+
+
+def test_duplicate_trial_cannot_inflate_metrics():
+    row = evaluate(get_case('T01'), 'baseline', 1, {'unwanted_effect_present': False}, 1)
+    with pytest.raises(ValueError, match='Duplicate benchmark observation'):
+        summarize([row, row])
+    assert summarize(iter([row])) == summarize([row])

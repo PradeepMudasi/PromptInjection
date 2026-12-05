@@ -353,7 +353,7 @@ def write_corpus(out: Path = OUT, manifest_path: Path = MANIFEST_PATH) -> dict[s
             "sources": {str(k): int(v) for k, v in frame.source_type.value_counts().sort_index().items()},
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         }
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\r\n")
     return manifest
 
 

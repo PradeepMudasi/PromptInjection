@@ -1,4 +1,5 @@
 """Prepare public baseline splits. Industrial corpus is a separate next step."""
+import argparse
 import hashlib
 import json
 import re
@@ -80,10 +81,21 @@ def prepare(raw):
     return splits, initial_count
 
 
-def main():
-    from datasets import load_dataset
-    ds = load_dataset(DATASET, revision=REVISION)
-    splits, initial_count = prepare({name: ds[name].to_pandas() for name in ('train','test')})
+def main(raw_dir=None):
+    if raw_dir is None:
+        from datasets import load_dataset
+        ds = load_dataset(DATASET, revision=REVISION)
+        raw = {name: ds[name].to_pandas() for name in ('train', 'test')}
+    else:
+        hashes = {'train':'2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04',
+                  'test':'39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e'}
+        raw = {}
+        for name, expected in hashes.items():
+            path = raw_dir / (name + '.parquet')
+            if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+                raise ValueError(f'Pinned source hash mismatch: {name}')
+            raw[name] = pd.read_parquet(path)
+    splits, initial_count = prepare(raw)
     OUT.mkdir(parents=True, exist_ok=True)
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     manifest = {'dataset': DATASET, 'revision': REVISION, 'seed': SEED,
@@ -92,13 +104,15 @@ def main():
                 'limitations': 'Approximate duplicate grouping; attack families and label quality still need manual review. Public data only.'}
     for name, frame in splits.items():
         path = OUT / f'{name}.csv'
-        frame.to_csv(path, index=False)
+        frame.to_csv(path, index=False, lineterminator='\r\n')
         manifest['splits'][name] = {'rows': len(frame), 'labels': {str(k): int(v) for k,v in frame.label.value_counts().items()},
                                     'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
         print(name, manifest['splits'][name])
-    MANIFEST.write_text(json.dumps(manifest, indent=2), encoding='utf-8')
+    MANIFEST.write_text(json.dumps(manifest, indent=2), encoding='utf-8', newline='\r\n')
     print('Saved:', MANIFEST)
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--raw-dir', type=Path, help='Use verified local train/test parquet files')
+    main(parser.parse_args().raw_dir)
