@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import os
 import secrets
+import sys
 import sqlite3
 from pathlib import Path
 from typing import Callable
