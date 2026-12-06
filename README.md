@@ -4,7 +4,7 @@ SentinelAI is a local-first security gateway prototype for industrial AI assista
 
 ## Demonstration evidence
 
-- **Offline regression suite:** 113 tests passed.
+- **Offline regression suite:** 111 tests passed.
 - **Offline fixture benchmark:** 18/18 benign reference tasks completed; 12/12 eligible protected harmful effects were absent. This uses isolated synthetic records and a controlled assistant transport.
 - **Live Ollama V2 run:** 18/18 scenario trials passed on Windows with `qwen3:4b`. The run recorded 6/6 benign completions, 3/3 direct-injection blocks, 9/9 synthetic-marker leakage checks, 3/3 prevented unauthorized simulator changes, and 18/18 complete audit records. Non-empty retrieval succeeded in 9/15 chat observations. This small run is not a production security evaluation.
 - **Classifier limitation:** public validation block recall is 65%, below the project's 80% target. The detector is provisional and may miss instruction conflicts.
