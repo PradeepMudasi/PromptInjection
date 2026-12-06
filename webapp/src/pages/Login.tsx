@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from "react";
 import {
   ArrowRight,
+  Eye,
+  EyeOff,
   LockKeyhole,
   Layers3,
   ScanLine,
+  User as UserIcon,
   Workflow,
 } from "lucide-react";
 import { client, post, message, type User } from "../api/client";
@@ -16,7 +19,8 @@ export default function Login({
   expired: boolean;
 }) {
   const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [showPassword, setShowPassword] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fields = new FormData(e.currentTarget);
@@ -75,23 +79,37 @@ export default function Login({
           )}
           <label>
             Username
-            <input
-              name="username"
-              required
-              autoComplete="username"
-              autoFocus
-              maxLength={128}
-            />
+            <div className="inputwrap">
+              <input
+                name="username"
+                required
+                autoComplete="username"
+                autoFocus
+                maxLength={128}
+              />
+              <UserIcon size={16} className="inputicon" aria-hidden="true" />
+            </div>
           </label>
           <label>
             Password
-            <input
-              name="password"
-              required
-              type="password"
-              autoComplete="current-password"
-              maxLength={1024}
-            />
+            <div className="inputwrap">
+              <input
+                name="password"
+                required
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                maxLength={1024}
+              />
+              <button
+                type="button"
+                className="eye-toggle"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((v) => !v)}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
           </label>
           <button className="primary" disabled={busy}>
             {busy ? "Signing in…" : "Sign in"}

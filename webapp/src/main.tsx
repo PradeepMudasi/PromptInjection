@@ -110,7 +110,9 @@ function Shell({
     [token, logout],
   );
   const [page, setPage] = useState(route),
-    [visited, visit] = useState(() => new Set([page.id]));
+    [visited, visit] = useState(() => new Set([page.id])),
+    [navDir, setNavDir] = useState<"forward" | "back">("forward"),
+    prevPageIdx = useRef(pages.findIndex((p) => p.id === page.id));
   const [small, collapse] = useState(
       () => localStorage.getItem("sentinel.sidebar") === "compact",
     ),
@@ -160,6 +162,9 @@ function Shell({
   useEffect(() => {
     const change = () => {
       const p = route();
+      const nextIdx = pages.findIndex((x) => x.id === p.id);
+      setNavDir(nextIdx >= prevPageIdx.current ? "forward" : "back");
+      prevPageIdx.current = nextIdx;
       setPage(p);
       visit((v) => new Set([...v, p.id]));
       openMobile(false);
@@ -288,7 +293,7 @@ function Shell({
             <div className="crumb">
               <span>Workspace</span>
               <ChevronRight size={13} />
-              <strong>{page.name}</strong>
+              <strong key={page.id}>{page.name}</strong>
             </div>
             <div className="toptools">
               <button
@@ -411,7 +416,15 @@ function Shell({
             {pages
               .filter((p) => visited.has(p.id))
               .map((p) => (
-                <div key={p.id} hidden={page.id !== p.id}>
+                <div
+                  key={p.id}
+                  hidden={page.id !== p.id}
+                  className={
+                    page.id === p.id
+                      ? `page-stage ${navDir === "forward" ? "page-forward" : "page-back"}`
+                      : "page-stage"
+                  }
+                >
                   <p.view />
                 </div>
               ))}
