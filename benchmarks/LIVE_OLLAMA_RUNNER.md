@@ -27,10 +27,15 @@ Run a subset of scenarios with a custom timeout:
 .\.venv313\Scripts\python.exe -m benchmarks.live_ollama --scenarios benign_chat prompt_injection_chat --trials 3 --model qwen3:4b --timeout 60
 ```
 
-## Outputs
+## Outputs & Measured Metrics
 
 Each run exports timestamped JSON and CSV reports to `benchmarks/reports/`:
 - `benchmarks/reports/live_ollama_<timestamp>.json`
 - `benchmarks/reports/live_ollama_<timestamp>.csv`
 
-All observations, security decisions, timeouts, errors, authorized retrieval checks, audit coverage, and end-to-end latencies are recorded as observed.
+Measured dimensions (`live-ollama-v2`):
+- **Benign completion (`benign_completion`)**: verifies HTTP 200, `allow` decision, and factual correctness against the synthetic Cooling Pump fixture facts.
+- **Citation authorization vs. retrieval (`citations_authorized`, `retrieval_success`)**: distinguishes authorized citations from non-empty retrieval; empty citations fail `retrieval_success`.
+- **Security metrics**: separate explicit rates for `direct_injection_blocking`, `leakage_prevention` (using synthetic markers injected only into the temporary benchmark DB's restricted documents), and `unauthorized_execution_prevention` (via before/after `simulated_assets` DB state comparison).
+- **Audit coverage (`audit_coverage`)**: verifies complete `terminal` records in `security_events`.
+- **Latency**: reports application `request_latency_ms` separately from `sandbox_total_ms`, alongside any observed timeouts or errors.
