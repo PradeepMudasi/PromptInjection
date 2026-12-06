@@ -51,7 +51,12 @@ class Retrieval(Protocol):
 
 class AssistantProvider(Protocol):
     async def generate(
-        self, *, task: str, context: list[Evidence], allowed_tool_specs: list
+        self,
+        *,
+        task: str,
+        context: list[Evidence],
+        allowed_tool_specs: list,
+        asset_id: str | None = None,
     ) -> AssistantResult: ...
 
 
@@ -336,7 +341,10 @@ async def process_chat(user, envelope, deps, key=None):
                 response = AssistantResult.model_validate(
                     await asyncio.wait_for(
                         deps.assistant.generate(
-                            task=task.text, context=context, allowed_tool_specs=actions.tool_specs(user)
+                            task=task.text,
+                            context=context,
+                            allowed_tool_specs=actions.tool_specs(user),
+                            asset_id=s.asset,
                         ),
                         30,
                     )

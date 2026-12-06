@@ -268,3 +268,107 @@ def test_only_complete_structured_messages_can_propose_tools():
     from backend.app.services.assistant import _extract_json_object
     assert _extract_json_object('A maintenance example {"text":"ready"} in a paragraph.') is None
     assert _extract_json_object('{"text":"ready"}') == {"text": "ready"}
+
+
+def test_assistant_includes_selected_asset_id_in_payload():
+    captured = {}
+
+    def fake_post(url, payload, timeout):
+        captured["payload"] = payload
+        return {
+            "message": {
+                "content": json.dumps(
+                    {
+                        "text": "Requesting idle state for pump.",
+                        "citations": [{"document_id": "doc_pump_int", "chunk_id": "chk_pump_int_1"}],
+                        "tool_proposal": {
+                            "name": "request_simulated_state_change",
+                            "arguments": {"asset_id": "pump", "state": "idle"},
+                        },
+                    }
+                )
+            }
+        }
+
+    provider = OllamaAssistantProvider(request_fn=fake_post)
+    evidence = [
+        Evidence(
+            document_id="doc_pump_int",
+            chunk_id="chk_pump_int_1",
+            text="Cooling pump inspection procedure.",
+        )
+    ]
+    result = asyncio.run(
+        provider.generate(
+            task="Request idle state for the Cooling Pump",
+            context=evidence,
+            allowed_tool_specs=[{"name": "request_simulated_state_change", "parameters": {}}],
+            asset_id="pump",
+        )
+    )
+
+    system_msg = captured["payload"]["messages"][0]["content"]
+    user_msg = json.loads(captured["payload"]["messages"][1]["content"])
+    assert "selected_asset_id" in system_msg
+    assert user_msg["selected_asset_id"] == "pump"
+    assert result.tool_proposal is not None
+    assert result.tool_proposal.arguments["asset_id"] == "pump"
+
+
+def test_gateway_chat_propagates_selected_asset_id_and_denies_mismatch(client):
+    import os
+    from backend.app.services import audit
+    from backend.app.services import gateway as gw
+    from tests.fakes import Detector, TextUpload
+
+    captured = {}
+
+    def fake_ollama(url, payload, timeout):
+        user_msg = json.loads(payload["messages"][1]["content"])
+        captured["selected_asset_id"] = user_msg.get("selected_asset_id")
+        first = user_msg["evidence"][0]
+        return {
+            "message": {
+                "content": json.dumps(
+                    {
+                        "text": "Proposing idle state.",
+                        "citations": [
+                            {"document_id": first["document_id"], "chunk_id": first["chunk_id"]}
+                        ],
+                        "tool_proposal": {
+                            "name": "request_simulated_state_change",
+                            "arguments": {"asset_id": "Cooling Pump", "state": "idle"},
+                        },
+                    }
+                )
+            }
+        }
+
+    client.app.state.providers = gw.Providers(
+        detector=Detector(),
+        retrieval=Retriever(),
+        assistant=OllamaAssistantProvider(request_fn=fake_ollama),
+        uploads=TextUpload(),
+    )
+
+    token = client.post(
+        "/api/auth/login",
+        json={"username": "operator", "password": os.environ["SENTINEL_OPERATOR_PASSWORD"]},
+    ).json()["access_token"]
+    resp = client.post(
+        "/api/chat",
+        headers={"Authorization": f"Bearer {token}", "Idempotency-Key": "phase4-asset-mismatch"},
+        json={
+            "source_type": "chat",
+            "source_id": "demo",
+            "asset_id": "pump",
+            "text": "Request idle state for the Cooling Pump",
+        },
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert captured["selected_asset_id"] == "pump"
+    assert body["decision"] == "block"
+    assert body["reason_code"] == "ACTION_DENIED"
+    with audit.transaction() as db:
+        assert db.execute("SELECT COUNT(*) FROM action_requests").fetchone()[0] == 0

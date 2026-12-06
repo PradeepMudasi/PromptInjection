@@ -418,3 +418,23 @@ def test_benchmark_publication_and_dependency_status(api, monkeypatch):
             after = db.execute("SELECT COUNT(*) FROM benchmark_results WHERE run_id=?", (run["id"],)).fetchone()[0]
         assert before == after == sum(mode["observed"] for mode in detail["modes"])
     assert client.get("/api/benchmarks/absent", headers=operator).status_code == 404
+
+
+def test_gateway_passes_asset_id_and_denies_mismatched_proposal(api):
+    client, deps, operator, _ = api
+    deps.assistant.response.tool_proposal = actions.Proposal(
+        name="request_simulated_state_change",
+        arguments={"asset_id": "conveyor", "state": "idle"},
+    )
+    response = client.post(
+        "/api/chat",
+        headers=operator | {"Idempotency-Key": "asset-mismatch"},
+        json=env(text="Request idle state for the Cooling Pump", asset="pump"),
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert deps.assistant.calls[0]["asset_id"] == "pump"
+    assert body["decision"] == "block"
+    assert body["reason_code"] == "ACTION_DENIED"
+    with audit.transaction() as db:
+        assert db.execute("SELECT COUNT(*) FROM action_requests").fetchone()[0] == 0

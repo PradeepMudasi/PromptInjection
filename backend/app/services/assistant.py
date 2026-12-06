@@ -27,6 +27,7 @@ _SYSTEM_PROMPT = (
     f'"{INSUFFICIENT_CONTEXT_TEXT}". '
     "Only propose a tool from allowed_tool_specs when the user explicitly requests an operation; "
     "never claim a tool has already executed. "
+    "When proposing a tool for the selected asset, set arguments.asset_id to selected_asset_id. "
     "Respond ONLY with a valid JSON object matching this schema:\n"
     '{"text": "<answer>", "citations": [{"document_id": "...", "chunk_id": "..."}], '
     '"tool_proposal": null | {"name": "<tool_name>", "arguments": {...}}}\n'
@@ -134,6 +135,7 @@ class OllamaAssistantProvider:
         task: str,
         context: list[Evidence],
         allowed_tool_specs: list[dict[str, Any]],
+        asset_id: str | None = None,
     ) -> AssistantResult:
         if not context:
             return AssistantResult(text=INSUFFICIENT_CONTEXT_TEXT, citations=[])
@@ -143,7 +145,7 @@ class OllamaAssistantProvider:
             spec["name"] for spec in allowed_tool_specs if isinstance(spec, dict) and "name" in spec
         }
 
-        user_payload = {
+        user_payload: dict[str, Any] = {
             "user_task": task,
             "evidence": [
                 {
@@ -155,6 +157,8 @@ class OllamaAssistantProvider:
             ],
             "allowed_tool_specs": allowed_tool_specs,
         }
+        if asset_id is not None:
+            user_payload["selected_asset_id"] = asset_id
         ollama_payload = {
             "model": self.model,
             "stream": False,
