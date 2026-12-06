@@ -421,7 +421,7 @@ function Shell({
                   hidden={page.id !== p.id}
                   className={
                     page.id === p.id
-                      ? `page-stage ${navDir === "forward" ? "page-forward" : "page-back"}`
+                      ? `page-stage page-fx-${p.id} ${navDir === "forward" ? "page-forward" : "page-back"}`
                       : "page-stage"
                   }
                 >

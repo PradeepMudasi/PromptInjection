@@ -41,9 +41,15 @@ export default function Login({
   }
   return (
     <main className="login">
+      <div className="login-orb login-orb-1" aria-hidden="true" />
+      <div className="login-orb login-orb-2" aria-hidden="true" />
       <aside className="loginbrand">
         <Brand />
         <section>
+          <div className="login-status">
+            <i />
+            <span>Gateway online · Zero-trust mode</span>
+          </div>
           <div className="eyebrow">Security operations</div>
           <h1>
             Industrial security
@@ -69,8 +75,11 @@ export default function Login({
       </aside>
       <section className="loginside">
         <form onSubmit={submit}>
-          <div className="signinicon">
-            <LockKeyhole size={22} />
+          <div className="login-card-top">
+            <div className="signinicon">
+              <LockKeyhole size={22} />
+            </div>
+            <span className="login-pill">RBAC · Protected</span>
           </div>
           <h2>Sign in to SentinelAI</h2>
           <p>Use your assigned workspace credentials.</p>
@@ -115,6 +124,9 @@ export default function Login({
             {busy ? "Signing in…" : "Sign in"}
             <ArrowRight size={16} />
           </button>
+          <div className="login-roles" aria-hidden="true">
+            Operator &middot; Supervisor &middot; Administrator
+          </div>
         </form>
       </section>
     </main>

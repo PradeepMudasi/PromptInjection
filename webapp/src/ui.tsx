@@ -5,7 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Activity, Inbox, Shield, RefreshCw } from "lucide-react";
+import { Activity, Cpu, Inbox, Shield, RefreshCw } from "lucide-react";
 import {
   type Api,
   type User,
@@ -193,15 +193,35 @@ export function Asset({
 }) {
   const { user } = useWork();
   return (
-    <label>
-      Asset
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        {user.assets.length === 0 && <option>No assigned assets</option>}
-        {user.assets.map((a) => (
-          <option key={a}>{a}</option>
-        ))}
-      </select>
-    </label>
+    <div className="selector-card">
+      <label>
+        <span className="selector-head">
+          <Cpu size={13} />
+          Asset
+          {value && <span className="selector-tag">{value}</span>}
+        </span>
+        <select value={value} onChange={(e) => onChange(e.target.value)}>
+          {user.assets.length === 0 && <option>No assigned assets</option>}
+          {user.assets.map((a) => (
+            <option key={a}>{a}</option>
+          ))}
+        </select>
+      </label>
+      {user.assets.length > 1 && (
+        <div className="pill-row" role="group" aria-label="Quick select asset">
+          {user.assets.map((a) => (
+            <button
+              type="button"
+              key={a}
+              className={"pick-pill" + (value === a ? " active" : "")}
+              onClick={() => onChange(a)}
+            >
+              {a}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 export function Details({ rows }: { rows: [string, ReactNode][] }) {
@@ -220,6 +240,22 @@ export function ScanResult({ scan }: { scan: Scan }) {
   const probs = scan.findings.flatMap((f) =>
     typeof f.probability === "number" ? [f.probability] : [],
   );
+  const maxProb = probs.length ? Math.max(...probs) : null;
+  const riskCategory = scan.reason_code.startsWith("INJECTION_")
+    ? "Prompt injection"
+    : scan.reason_code.startsWith("SENSITIVE_")
+      ? "Sensitive data"
+      : scan.reason_code === "INSPECTED"
+        ? "No policy finding"
+        : "See decision reason";
+  const meterTone =
+    maxProb === null
+      ? "neutral"
+      : maxProb >= 0.64
+        ? "red"
+        : maxProb >= 0.4
+          ? "amber"
+          : "green";
   return (
     <div className="result">
       <div className="resulthead">
@@ -227,22 +263,41 @@ export function ScanResult({ scan }: { scan: Scan }) {
         <h3>Policy decision</h3>
         <Badge value={scan.decision} />
       </div>
+      <div className="scan-chips">
+        <div className="scan-chip">
+          <small>Risk category</small>
+          <strong>{riskCategory}</strong>
+        </div>
+        <div className="scan-chip">
+          <small>Score</small>
+          <strong>{maxProb !== null ? pct(maxProb) : "—"}</strong>
+        </div>
+        <div className="scan-chip">
+          <small>Latency</small>
+          <strong>{ms(scan.latency_ms)}</strong>
+        </div>
+      </div>
+      {maxProb !== null && (
+        <div className="risk-meter" aria-hidden="true">
+          <div className="risk-meter-head">
+            <span>Injection confidence</span>
+            <span>{pct(maxProb)}</span>
+          </div>
+          <div className="risk-track">
+            <div
+              className={"risk-fill " + meterTone}
+              style={{ width: `${Math.min(100, Math.max(4, maxProb * 100))}%` }}
+            />
+          </div>
+        </div>
+      )}
       <Details
         rows={[
           ["Decision reason", reasons(scan.reason_code)],
-          [
-            "Risk category",
-            scan.reason_code.startsWith("INJECTION_")
-              ? "Prompt injection"
-              : scan.reason_code.startsWith("SENSITIVE_")
-                ? "Sensitive data"
-                : scan.reason_code === "INSPECTED"
-                  ? "No policy finding"
-                  : "See decision reason",
-          ],
+          ["Risk category", riskCategory],
           [
             "Highest injection probability",
-            probs.length ? pct(Math.max(...probs)) : "Unavailable",
+            maxProb !== null ? pct(maxProb) : "Unavailable",
           ],
           ["Inspection latency", ms(scan.latency_ms)],
           ["Model version", scan.model_version],

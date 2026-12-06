@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ScanLine } from "lucide-react";
+import { Layers, ScanLine } from "lucide-react";
 import { ApiError, post, reasons, message, type Scan } from "../api/client";
 import { Asset, Empty, Head, Notice, Panel, ScanResult, useWork } from "../ui";
 export default function ThreatScanner() {
@@ -48,12 +48,31 @@ export default function ThreatScanner() {
           <form onSubmit={inspect}>
             <div className="fields">
               <Asset value={asset} onChange={setAsset} />
-              <label>
-                Input source
-                <select
-                  value={source}
-                  onChange={(e) => setSource(e.target.value)}
-                >
+              <div className="selector-card">
+                <label>
+                  <span className="selector-head">
+                    <Layers size={13} aria-hidden="true" />
+                    Input source
+                  </span>
+                  <select
+                    value={source}
+                    onChange={(e) => setSource(e.target.value)}
+                  >
+                    {[
+                      "chat",
+                      "ticket",
+                      "operator_note",
+                      "document",
+                      "log",
+                      "integration",
+                    ].map((s) => (
+                      <option value={s} key={s}>
+                        {reasons(s)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="pill-row" role="group" aria-label="Quick select input source">
                   {[
                     "chat",
                     "ticket",
@@ -62,12 +81,17 @@ export default function ThreatScanner() {
                     "log",
                     "integration",
                   ].map((s) => (
-                    <option value={s} key={s}>
+                    <button
+                      type="button"
+                      key={s}
+                      className={"pick-pill" + (source === s ? " active" : "")}
+                      onClick={() => setSource(s)}
+                    >
                       {reasons(s)}
-                    </option>
+                    </button>
                   ))}
-                </select>
-              </label>
+                </div>
+              </div>
             </div>
             {source === "integration" && (
               <label>
@@ -91,6 +115,12 @@ export default function ThreatScanner() {
                 required
               />
             </label>
+            <div className="char-bar" aria-hidden="true">
+              <div
+                className="char-fill"
+                style={{ width: `${Math.min(100, (text.length / 20000) * 100)}%` }}
+              />
+            </div>
             <div className="formfoot">
               <small>{text.length.toLocaleString()} / 20,000</small>
               <button
