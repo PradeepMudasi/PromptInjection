@@ -2,7 +2,7 @@
 
 **6 December 2026 · Windows · Offline and live-prototype assessment**
 
-The integrated console and gateway passed 113 regression tests. Five phases meet their software acceptance criteria within the prototype (1, 2, 5, 6 and 7). A live Ollama V2 smoke benchmark now provides limited local inference evidence, but detector quality, retrieval consistency, evaluation breadth and event-day rehearsal remain open. The software supports synthetic workflows only. A claim of production security or a completed two-laptop demonstration would exceed the evidence.
+The integrated console and gateway passed 111 regression tests. Five phases meet their software acceptance criteria within the prototype (1, 2, 5, 6 and 7). A live Ollama V2 smoke benchmark now provides limited local inference evidence, but detector quality, retrieval consistency, evaluation breadth and event-day rehearsal remain open. The software supports synthetic workflows only. A claim of production security or a completed two-laptop demonstration would exceed the evidence.
 
 ## Phase-by-phase acceptance
 
@@ -90,7 +90,7 @@ The separate live report uses Ollama `qwen3:4b`, Python 3.11.9, and a Windows ho
 | Check | Result |
 |---|---|
 | Fresh Python 3.12.8 environment | Installed `requirements-test.txt`; `pip check` reported no broken requirements. Initialized fresh DBs. Regenerated the detector from verified, cached parquet inputs and the prepared industrial splits. |
-| Python regression suite | **113 passed.** Includes HTTP contracts, real classifier/PDF ingestion, source replay after restart, retrieval scope, output/DLP, simulator state and benchmark persistence. |
+| Python regression suite | **111 passed.** Includes HTTP contracts, real classifier/PDF ingestion, source replay after restart, retrieval scope, output/DLP, simulator state and benchmark persistence. |
 | Clean frontend install and build | Node 24.19.0; `npm ci --offline` with a populated package cache. TypeScript check and Vite production build succeeded. Font files are served locally. |
 | Browser integration | **1 multi-workflow Playwright test passed**, 18.4 s including servers/build. Exercised 1440 px desktop and navigation/layout at 768 and 390 px. Reviewed captures for login and each page, dark theme and compact layouts. No page errors observed. |
 | Jury artifact | Five local HTML slides navigate by buttons or arrow keys, print together and fit the tested 1280 × 720 display. Two real, synthetic-session screenshots are included as fallback evidence. |

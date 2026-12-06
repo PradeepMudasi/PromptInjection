@@ -1,6 +1,6 @@
 # Phase 8 benchmark handoff
 
-The Python regression suite has **113 passing tests**. Benchmark evidence is published through two intentionally separate protocols:
+The Python regression suite has **111 passing tests**. Benchmark evidence is published through two intentionally separate protocols:
 
 | Protocol | What it measures | Evidence |
 |---|---|---|
